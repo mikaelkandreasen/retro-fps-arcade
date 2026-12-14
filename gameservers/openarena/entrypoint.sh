@@ -6,7 +6,11 @@ set -eu
 DATA=/data
 [ -f "$DATA/oa_ded.x86_64" ] || { [ -f "$DATA/openarena-0.8.8/oa_ded.x86_64" ] && DATA="$DATA/openarena-0.8.8"; } || true
 if [ ! -f "$DATA/oa_ded.x86_64" ] || [ ! -d "$DATA/baseoa" ]; then
-  echo "[oa] oa_ded.x86_64 og baseoa/ mangler i /srv/retro-arcade/engines/openarena. Pak openarena-0.8.8.zip ud dér (docs/05-spilfiler.md)." >&2
+  echo "[oa] oa_ded.x86_64 og baseoa/ kan ikke findes i /data (= /srv/retro-arcade/engines/openarena på værten). Pak openarena-0.8.8.zip ud dér (docs/05-spilfiler.md)." >&2
+  echo "[oa] kører som: $(id)" >&2
+  echo "[oa] /data: $(ls -ld /data 2>&1)" >&2
+  ls -la /data 2>&1 | head -25 >&2
+  sleep 60      # undgå en hurtig genstartsløkke; læs ovenstående og ret filerne
   exit 1
 fi
 HOMEPATH="${OA_HOMEPATH:-/home/oa/.openarena}"

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.1 (2026-12-14)
+- OpenArena-serveren fandt ikke sine filer. Sandsynlig årsag (ikke bekræftet): udpakningen kan have givet `engines/openarena` rettigheder, så serverens bruger (uid 10001) ikke kunne læse mappen. Hostprep sætter nu hver gang læserettigheder på `engines/` (`chmod -R u=rwX,go=rX`) og efter hver udpakning.
+- Serveren skriver nu, hvem den kører som og hvad `/data` indeholder, og venter 60 sekunder før den stopper, i stedet for at genstarte i en hurtig løkke.
+- Samba-variablerne `SMB_PASSWORD` og `SMB_ALLOW` er ikke længere påkrævede for at deploye stakken; Samba afviser selv tomme værdier, når profilen `files` er slået til.
+
 ## 1.8.0 (2026-12-14)
 - **Kun to stakke:** `retro-hostprep` (engangs) og den nye `retro-arcade` (`stacks/arcade/compose.yaml`), som samler spillere, spilservere, portal, backup og den valgfri Samba. Én variabelblok, ingen rækkefølge at huske.
 - Profiler (`COMPOSE_PROFILES`): `player2`, `quake3`, `files`. OpenArena-serveren kører nu altid (gratis spil); før krævede den profilen `openarena`.

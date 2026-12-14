@@ -31,6 +31,7 @@ for p in 1 2; do
   chmod 1777 "$SRV/run/player-$p/inbox"      # portalen (uid 10001) skal kunne lægge markørfiler
 done
 chown "$PUID:$PGID" "$SRV/games" "$SRV/engines" "$SRV/installers" "$SRV/iso" "$SRV"/games/* "$SRV/engines/ioquake3" "$SRV/engines/openarena" "$SRV/engines/xonotic" "$SRV/engines/urbanterror"
+chmod -R u=rwX,go=rX "$SRV/engines" 2>/dev/null || true   # spilservere (uid 10001) skal kunne læse engines; rettet i 1.8.1
 chmod 755 "$SRV/launchers"; chmod 700 "$OPT/backups"   # backups kan indeholde Steam-login-tilstand
 
 # ---- 2. scripts, launchere, katalog ------------------------------------------------------------------
@@ -67,7 +68,7 @@ else
     if unzip -q "$OA_ZIP" -d "$tmp"; then
       top="$(find "$tmp" -maxdepth 1 -mindepth 1 -type d | head -1)"
       [ -d "$top/baseoa" ] || top="$tmp"
-      cp -a "$top"/. "$OA_DIR"/ && chown -R "$PUID:$PGID" "$OA_DIR" && chmod +x "$OA_DIR"/*.x86_64 2>/dev/null
+      cp -a "$top"/. "$OA_DIR"/ && chown -R "$PUID:$PGID" "$OA_DIR" && chmod -R u=rwX,go=rX "$OA_DIR" && { chmod +x "$OA_DIR"/*.x86_64 2>/dev/null || true; }
       [ -d "$OA_DIR/baseoa" ] && say "  OpenArena: installeret i engines/openarena" || warn "OpenArena: baseoa/ mangler efter udpakning"
     else warn "OpenArena: zip kunne ikke pakkes ud"; fi
     rm -rf "$tmp"
@@ -108,7 +109,7 @@ fetch_free() {
   if unzip -q "$zip" -d "$tmp"; then
     top="$(find "$tmp" -maxdepth 1 -mindepth 1 -type d | head -1)"
     [ "$(find "$tmp" -maxdepth 1 -mindepth 1 | wc -l)" = 1 ] && [ -n "$top" ] || top="$tmp"
-    cp -a "$top"/. "$dest"/ && chown -R "$PUID:$PGID" "$dest" && chmod +x "$dest"/*.x86_64 "$dest"/xonotic-linux* 2>/dev/null || true
+    cp -a "$top"/. "$dest"/ && chown -R "$PUID:$PGID" "$dest" && chmod -R u=rwX,go=rX "$dest" && chmod +x "$dest"/*.x86_64 "$dest"/xonotic-linux* 2>/dev/null || true
     [ -e "$dest/$marker" ] && say "  $name: installeret i $dest" || warn "$name: $marker mangler efter udpakning"
   else warn "$name: zip kunne ikke pakkes ud"; fi
   rm -rf "$tmp"
