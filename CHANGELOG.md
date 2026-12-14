@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.2 (2026-12-14)
+- **Netværk: macvlan er skiftet til ipvlan (L2).** På en NUC, hvor LAN-kortet er en bridge (`br0`), nåede pakker til containerne ikke frem: værten forsøgte selv at ARP'e efter `192.168.1.240` og svarede "host unreachable" til klienterne. Ipvlan deler værtens MAC-adresse og virker oven på en bridge.
+- `mac_address`-linjerne og variablerne `PLAYER1_MAC`, `PLAYER2_MAC`, `GAMESERVER_MAC` og `OPENARENA_MAC` er fjernet (ipvlan har ingen egne MAC-adresser).
+- Har du deployet 1.8.0/1.8.1: slet stakken `retro-arcade` og netværket `retro_lan` i Dockhand, før du deployer igen (netværkets driver kan ikke ændres på stedet).
+- Ikke bekræftet på din NUC. Værten kan som før ikke selv nå containerne på deres IP-adresser (gælder både macvlan og ipvlan).
+
 ## 1.8.1 (2026-12-14)
 - OpenArena-serveren fandt ikke sine filer. Sandsynlig årsag (ikke bekræftet): udpakningen kan have givet `engines/openarena` rettigheder, så serverens bruger (uid 10001) ikke kunne læse mappen. Hostprep sætter nu hver gang læserettigheder på `engines/` (`chmod -R u=rwX,go=rX`) og efter hver udpakning.
 - Serveren skriver nu, hvem den kører som og hvad `/data` indeholder, og venter 60 sekunder før den stopper, i stedet for at genstarte i en hurtig løkke.

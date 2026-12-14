@@ -6,7 +6,7 @@ Gælder version 1.5.0. Alt sker i GitHub Desktop, Dockhand og browser. **Ingen S
 
 - Fase 0 skal være kørt og læst. Gate: D-01 (dedikeret eller delt host) og D-02 (RAM) er afgjort.
 - Hver spiller-container og spilserveren skal have en **reserveret IP uden for DHCP-puljen** (standard: `.240`, `.241`, `.242`; host-shim `.243`). Tjek, at de ikke svarer på ping.
-- Netværkskortet til macvlan skal være kablet. Skift `LAN_PARENT_IFACE`, hvis det ikke er `eno1`.
+- Netværkskortet til ipvlan skal være kablet. Skift `LAN_PARENT_IFACE`, hvis det ikke er `eno1` (hostprep-rapporten viser værdien; en bridge som `br0` er i orden).
 
 ## 1. GitHub (pc, GitHub Desktop)
 
@@ -64,7 +64,7 @@ Et redeploy af stakken kan genstarte spillernes sessioner. Skift derfor ikke ind
 ## 6. Player 2 og Gate G2
 
 Sæt `COMPOSE_PROFILES=player2` i stakken `retro-arcade` og redeploy (hvis Dockhand ikke læser profiler, fjern linjen `profiles: ["player2"]` i compose-filen). Test to desktops uden spil i 15 min: ≥ 2 GB ledig RAM og ingen swap-aktivitet. **Fejler det: stop** (D-02, ADR-02).
-Valgfrit: statusprobe via host-shim. Sæt `COMPOSE_PROFILES=shim` i stacken `retro-hostprep` (og `SHIM_IP`, `LAN_PARENT_IFACE`) og deploy den igen: containeren `retro-shim` holder et macvlan-interface oppe på værten, så portalen kan se spillernes status. Sæt derefter `PROBE_ENABLED=true` på portal-stacken. (Shimmen forsvinder, når containeren stoppes.)
+Valgfrit (skrevet til macvlan, ikke testet med ipvlan i 1.8.2): statusprobe via host-shim. Sæt `COMPOSE_PROFILES=shim` i stacken `retro-hostprep` (og `SHIM_IP`, `LAN_PARENT_IFACE`) og deploy den igen: containeren `retro-shim` holder et macvlan-interface oppe på værten, så portalen kan se spillernes status. Sæt derefter `PROBE_ENABLED=true` på portal-stacken. (Shimmen forsvinder, når containeren stoppes.)
 
 ## 7. Første spil: OpenArena (gratis), derefter Quake III
 
@@ -98,12 +98,12 @@ Valgfrit: statusprobe via host-shim. Sæt `COMPOSE_PROFILES=shim` i stacken `ret
 
 | Symptom | Mulig årsag |
 |---|---|
-| Spilleren kan ikke nå serveren | Serveren kører på hostens IP i stedet for macvlan (A-02) |
+| Spilleren kan ikke nå serveren | Serveren kører på hostens IP i stedet for samme ipvlan-netværk (A-02) |
 | Portalens status er "Ukendt" | `PROBE_ENABLED=false` eller host-shim mangler |
 | Start-knappen er grå | `launcher` mangler, `test_status` er `planned`, eller `LAUNCH_ENABLED=false` |
 | `portal` stopper med CONFIG ERROR | Svag/manglende hemmelighed (se containerlog) |
 | Player-container starter ikke | `/dev/uinput`/`uhid` mangler, forkert `RENDER_GID`, eller `writable-cgroups` ikke understøttet af Docker-versionen |
-| Intet udgående til hosten fra spiller | Normalt for macvlan, brug `retro-shim` |
+| Intet udgående til hosten fra spiller | Normalt for macvlan/ipvlan: værten kan ikke nå containerne på deres IP. `retro-shim` er skrevet til macvlan og er ikke testet med ipvlan |
 | `retro-arcade` fejler med "no such file /dev/uinput" | Kør `retro-hostprep` igen eller indlæs modulerne på værten |
 | Upload viser "Upload er slået fra" | `UPLOAD_MODE` er ikke `rw` på `retro-arcade`, eller `PUID`/`PGID` passer ikke til mappernes ejer |
 | Samba-containeren stopper med fejl | Se loggen: manglende `SMB_PASSWORD`/`SMB_ALLOW`, eller port 445 er optaget (sæt `SMB_PORT`) |

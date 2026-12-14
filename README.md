@@ -2,7 +2,7 @@
 
 Repo: https://github.com/mikaelkandreasen/retro-fps-arcade
 
-Selvhostet retro-FPS-platform: spil klassiske PC-spil i Chrome/Edge på LAN. To samtidige sessioner (Steam Headless, macvlan), dedikerede spilservere og en menustyret portal i SAEM-design. Klar til **Dockhand**.
+Selvhostet retro-FPS-platform: spil klassiske PC-spil i Chrome/Edge på LAN. To samtidige sessioner (Steam Headless, ipvlan), dedikerede spilservere og en menustyret portal i SAEM-design. Klar til **Dockhand**.
 
 **Version:** se `VERSION` · **Start her:** `docs/02-dockhand-runbook.md`
 

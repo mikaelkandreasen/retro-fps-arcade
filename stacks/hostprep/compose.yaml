@@ -6,7 +6,7 @@
 name: retro-hostprep
 
 x-hostprep: &hostprep
-  image: ${ARCADE_REGISTRY:-ghcr.io/mikaelkandreasen}/retro-arcade-hostprep:${ARCADE_VERSION:-1.8.1}
+  image: ${ARCADE_REGISTRY:-ghcr.io/mikaelkandreasen}/retro-arcade-hostprep:${ARCADE_VERSION:-1.8.2}
   build:
     context: ../..
     dockerfile: hostprep/Dockerfile

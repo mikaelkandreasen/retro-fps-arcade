@@ -3,7 +3,7 @@
 #
 # Profiler (COMPOSE_PROFILES, kommasepareret): player2 = anden spiller, quake3 = Quake III-server (kræver egne filer),
 # files = Samba-deling til spilfiler. Tom = spiller 1 + OpenArena-server + portal + backup.
-# Denne stak ejer macvlan-netværket `retro_lan`. Spillerne kører med brede rettigheder (se docs/04-sikkerhedsreview.md),
+# Denne stak ejer ipvlan-netværket `retro_lan` (L2). Containerne får egne IP-adresser men deler værtens MAC-adresse. Spillerne kører med brede rettigheder (se docs/04-sikkerhedsreview.md),
 # resten har cap_drop ALL; et redeploy af stakken kan genstarte spillernes sessioner.
 name: retro-arcade
 
@@ -49,7 +49,6 @@ services:
     <<: *player
     container_name: retro-player-1
     hostname: retro-player-1
-    mac_address: ${PLAYER1_MAC}
     networks:
       retro_lan: {ipv4_address: "${PLAYER1_IP}"}
     volumes:
@@ -70,7 +69,6 @@ services:
     profiles: ["player2"]        # off until Gate G1 is passed: set COMPOSE_PROFILES=player2 (runbook step 6)
     container_name: retro-player-2
     hostname: retro-player-2
-    mac_address: ${PLAYER2_MAC}
     networks:
       retro_lan: {ipv4_address: "${PLAYER2_IP}"}
     volumes:
@@ -88,14 +86,13 @@ services:
 
   # ---- spilservere (samme macvlan som spillerne, jf. review A-02) ----
   retro-q3-server:
-    image: ${ARCADE_REGISTRY:-ghcr.io/mikaelkandreasen}/retro-arcade-q3server:${ARCADE_VERSION:-1.8.1}
+    image: ${ARCADE_REGISTRY:-ghcr.io/mikaelkandreasen}/retro-arcade-q3server:${ARCADE_VERSION:-1.8.2}
     build:
       context: ../../gameservers/quake3
     pull_policy: ${PULL_POLICY:-always}   # always = hent færdigbygget image fra GHCR (bygget af GitHub Actions); build = byg lokalt fra repoet
     container_name: retro-q3-server
     profiles: ["quake3"]       # kræver dine egne Q3-filer: slå til med COMPOSE_PROFILES=quake3
     restart: unless-stopped
-    mac_address: ${GAMESERVER_MAC}
     networks:
       retro_lan: {ipv4_address: "${GAMESERVER_IP}"}
     environment:
@@ -115,13 +112,12 @@ services:
     logging: {driver: json-file, options: {max-size: 5m, max-file: "3"}}
 
   retro-oa-server:
-    image: ${ARCADE_REGISTRY:-ghcr.io/mikaelkandreasen}/retro-arcade-oaserver:${ARCADE_VERSION:-1.8.1}
+    image: ${ARCADE_REGISTRY:-ghcr.io/mikaelkandreasen}/retro-arcade-oaserver:${ARCADE_VERSION:-1.8.2}
     build:
       context: ../../gameservers/openarena
     pull_policy: ${PULL_POLICY:-always}   # always = hent færdigbygget image fra GHCR (bygget af GitHub Actions); build = byg lokalt fra repoet
     container_name: retro-oa-server
     restart: unless-stopped
-    mac_address: ${OPENARENA_MAC}
     networks:
       retro_lan: {ipv4_address: "${OPENARENA_IP}"}
     environment:
@@ -142,7 +138,7 @@ services:
 
   # ---- portal + backup (ingen Docker-socket, ingen enheder) ----
   retro-portal:
-    image: ${ARCADE_REGISTRY:-ghcr.io/mikaelkandreasen}/retro-arcade-portal:${ARCADE_VERSION:-1.8.1}
+    image: ${ARCADE_REGISTRY:-ghcr.io/mikaelkandreasen}/retro-arcade-portal:${ARCADE_VERSION:-1.8.2}
     build:
       context: ../..
       dockerfile: portal/Dockerfile
@@ -203,7 +199,7 @@ services:
 
   # ---- valgfri Samba ----
   retro-smb:
-    image: ${ARCADE_REGISTRY:-ghcr.io/mikaelkandreasen}/retro-arcade-smb:${ARCADE_VERSION:-1.8.1}
+    image: ${ARCADE_REGISTRY:-ghcr.io/mikaelkandreasen}/retro-arcade-smb:${ARCADE_VERSION:-1.8.2}
     build:
       context: ../..
       dockerfile: samba/Dockerfile
@@ -234,9 +230,10 @@ services:
 networks:
   retro_lan:
     name: retro_lan
-    driver: macvlan
+    driver: ipvlan            # L2: delt MAC med værtens kort; virker oven på en bridge (br0), hvor macvlan ikke gjorde
     driver_opts:
       parent: ${LAN_PARENT_IFACE:-eno1}
+      ipvlan_mode: l2
     ipam:
       config:
         - subnet: ${LAN_SUBNET}
