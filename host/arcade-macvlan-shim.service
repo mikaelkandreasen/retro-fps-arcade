@@ -1,0 +1,14 @@
+[Unit]
+Description=Host-side macvlan shim for Retro FPS Arcade
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+EnvironmentFile=-/opt/retro-arcade/shim.env
+ExecStart=/opt/retro-arcade/scripts/macvlan-shim.sh up
+ExecStop=/opt/retro-arcade/scripts/macvlan-shim.sh down
+
+[Install]
+WantedBy=multi-user.target

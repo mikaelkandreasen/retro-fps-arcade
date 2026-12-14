@@ -1,0 +1,53 @@
+# Stack 0/3: retro-hostprep  - erstatter SSH-trinene (bootstrap.sh + phase0-check.sh).
+# Deploy FØRST. Containeren kører én gang, skriver en rapport i loggen og stopper (restart: "no").
+# Den får bevidst vide rettigheder (privileged + host-netværk + skrivning til /etc/modules-load.d og
+# /etc/sysctl.d), så SLET stacken, når rapporten er læst og de andre stacks kører (docs/04-sikkerhedsreview.md, A-8).
+# retro-shim (profil "shim") er en valgfri, mindre privilegeret langtidscontainer til statusprobe.
+name: retro-hostprep
+
+x-hostprep: &hostprep
+  image: retro-arcade-hostprep:${ARCADE_VERSION:-1.7.0}
+  build:
+    context: ../..
+    dockerfile: hostprep/Dockerfile
+  pull_policy: build          # bygges fra repoet, ingen registry
+  network_mode: host
+  logging: {driver: json-file, options: {max-size: 2m, max-file: "2"}}
+
+services:
+  retro-hostprep:
+    <<: *hostprep
+    container_name: retro-hostprep
+    restart: "no"
+    privileged: true
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      PLAYER1_IP: ${PLAYER1_IP:-}
+      PLAYER2_IP: ${PLAYER2_IP:-}
+      GAMESERVER_IP: ${GAMESERVER_IP:-}
+      OPENARENA_IP: ${OPENARENA_IP:-}
+      OPENARENA_DOWNLOAD: ${OPENARENA_DOWNLOAD:-1}   # 0 = hent ikke OpenArena automatisk
+      XONOTIC_DOWNLOAD: ${XONOTIC_DOWNLOAD:-1}        # 0 = hent ikke Xonotic (1,2 GB)
+      URBANTERROR_DOWNLOAD: ${URBANTERROR_DOWNLOAD:-1}  # 0 = hent ikke Urban Terror (1,5 GB)
+      FREEDOOM_DOWNLOAD: ${FREEDOOM_DOWNLOAD:-1}      # 0 = hent ikke Freedoom (24 MB)
+      KEEP_ZIPS: ${KEEP_ZIPS:-0}                      # 1 = behold zip-filerne i installers/
+    volumes:
+      - /srv/retro-arcade:/srv/retro-arcade
+      - /opt/retro-arcade:/opt/retro-arcade
+      - /etc/modules-load.d:/host-etc/modules-load.d
+      - /etc/sysctl.d:/host-etc/sysctl.d
+      - /lib/modules:/lib/modules:ro
+
+  retro-shim:
+    <<: *hostprep
+    container_name: retro-shim
+    profiles: ["shim"]
+    command: ["shim"]
+    restart: unless-stopped
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN]
+    environment:
+      LAN_PARENT_IFACE: ${LAN_PARENT_IFACE:-eno1}
+      SHIM_IP: ${SHIM_IP:-192.168.1.243}
+      LAN_IP_RANGE: ${LAN_IP_RANGE:-192.168.1.240/29}

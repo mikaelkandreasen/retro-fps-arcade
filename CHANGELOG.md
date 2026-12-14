@@ -1,0 +1,55 @@
+# Changelog
+
+## 1.7.0 (2026-12-14)
+- Tre nye gratis spil i kataloget, hentet og kontrolleret automatisk af retro-hostprep: **Xonotic 0.8.6** (SHA-512), **Urban Terror 4.3.4** (MD5 + SHA-256) og **Freedoom 0.13.0** (filstørrelse). Zip-filerne slettes efter udpakning (`KEEP_ZIPS=1` beholder dem). Hver kan slås fra med `XONOTIC_DOWNLOAD=0` osv.
+- Nye launchere: `xonotic.sh`, `urbanterror.sh`, `freedoom.sh`. Freedoom kræver desuden en Doom-motor (GZDoom m.fl.), som ikke hentes automatisk.
+- Ingen dedikerede servere til de tre spil endnu; klienterne kører i spillersessionerne.
+- Eksisterende installationer beholder deres egen `catalog.json`: kopiér de tre nye spil fra `catalog.default.json`, eller slet din `catalog.json` hvis du ikke har rettet i den.
+- Ikke testet mod de rigtige downloads eller på NUC'en; download-logikken er testet med falske zip-filer.
+
+## 1.6.0 (2026-12-14)
+- Ny side **Filer** i portalen (kun admin): søg i alle spil og se, hvilke filer der skal bruges, hvilken mappe de skal i, hvor de kommer fra og om de allerede ligger der (tjekkes automatisk, uafhængigt af store/små bogstaver). Filter: alle, mangler filer, komplet.
+- Kataloget har fået en `files`-liste pr. spil (`portal/config/catalog.json`).
+- Ny `docs/06-ressourceforbrug.md`: estimeret RAM, CPU, GPU, netværk, disk og strøm for 1 og 2 spillere samt målemetode.
+- Hostprep opretter mapper til ET Legacy og Serious Sam.
+
+## 1.5.0 (2026-12-14)
+- Upload af spilfiler på Admin-siden (`UPLOAD_MODE=rw`): flere filer med statuslinje, mapper, zip-udpakning på serveren, sletning. Stram validering, kun admin, logget.
+- Ny valgfri stack `retro-files`: Samba-deling af `games`, `engines`, `installers` (kun LAN, krævet adgangskode).
+- Portalen kører som `PUID:PGID` og får spilmapperne monteret (skrivebeskyttet som standard).
+- Hostprep giver ejer til spilmapper og motormapper, så upload/Samba kan skrive.
+- Sikkerhedsreview A-9 og A-10; `docs/05-spilfiler.md` beskriver de tre veje ind.
+
+## 1.4.0 (2026-12-14)
+- OpenArena (gratis, ingen originalfiler): katalogpost, launcher, dedikeret server (`retro-oa-server`, profil `openarena`, egen macvlan-IP `.244`) og automatisk hentning med MD5-kontrol i `retro-hostprep`.
+- Quake III-serveren ligger nu bag profilen `quake3` (kræver dine egne filer), så den ikke genstarter i en løkke uden dem.
+- Ny `docs/05-spilfiler.md`: hvad der skal findes frem til hvert spil og hvor det skal ligge.
+
+## 1.3.0 (2026-12-14)
+Alt kan køre via Dockhand og GitHub; SSH er ikke længere nødvendig.
+- Ny stack `retro-hostprep` (`stacks/hostprep`, `hostprep/`): engangs-container, der opretter mapper, seeder scripts/launchere/katalog (bevarer dine rettelser), skriver `modules-load.d`/`sysctl.d` for `uinput`/`uhid`/inotify og skriver en rapport (RAM, NIC, subnet, gateway, `RENDER_GID`, IP'er ledige?).
+- Host-shim er nu en valgfri container (`retro-shim`, profil `shim`, kun `NET_ADMIN`).
+- Runbook uden SSH-trin; `host/*.sh` bevares som reserve.
+- Sikkerhedsreview A-8 (hostprep-rettigheder).
+
+## 1.2.0 (2026-12-14)
+Afstemt mod Photobooth v0.24.0 (hele repoet gennemlæst) + sikkerhedsreview.
+- Deploy som Photobooth: Dockhand **Git stack**, images bygges fra repoet (`build:` + `pull_policy: build`). GHCR/GitHub Actions og `compose.build.yaml` fjernet; ingen registry-login nødvendig.
+- Miljønavne som Photobooth: `HOST_PORT`, `BIND_ADDRESS`, `TZ`, `GIT_SHA`.
+- Portal: `/api/version`, versionsfod, status-farver og topbar (3 px guld underkant) som Photobooth.
+- Sikkerhedsreview (`docs/04-sikkerhedsreview.md`): 7 arcade-fund og 7 Photobooth-fund med anbefalede rettelser.
+- Backup: `umask 077` og `/opt/retro-arcade/backups` med mode 0700 (player-profiler kan indeholde Steam-login-tilstand).
+- Design (`docs/03-design.md` §8) og review/runbook opdateret.
+
+## 1.1.0 (2026-12-14)
+Første Dockhand-klare version, baseret på senior review af kravspec v1.0.
+- Kravspec v1.1 med krav-ID'er, gates, accepttest og beslutningslog (`docs/01-kravspec-v1.1.md`).
+- Review med 15 fund, fire blokkere rettet (`docs/00-review.md`).
+- Tre Dockhand-stacks: `players`, `gameservers`, `portal` (+ backup).
+- Spilserver på macvlan (A-02), launcher med allowlist (S-01).
+- Portal med menustyring, SAEM-design (SAEM Hand/Normal, logo, ikoner), DA/EN, to roller, rate limit.
+- Host-scripts: Fase 0-tjek, bootstrap, valgfri macvlan-shim. Backup med rotation.
+- GitHub Actions bygger images til GHCR.
+
+## 1.0 (2026-12-14)
+Kravspecifikation (udgangspunkt, ikke i dette repo).

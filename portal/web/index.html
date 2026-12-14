@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>SAEM Retro FPS Arcade</title>
+<meta name="description" content="Selvhostet retro FPS arcade: spil i browseren på LAN.">
+<link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#view">Spring til indhold</a>
+
+<header class="bar" id="bar" hidden>
+  <div class="bar__inner">
+    <a class="brand" href="#/games" aria-label="SAEM Retro FPS Arcade, forside">
+      <img src="/assets/img/SAEM_logo_reverse.svg" alt="SAEM" width="120" height="45">
+      <span class="brand__tag">Retro FPS Arcade</span>
+    </a>
+    <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="menu">
+      <span class="burger__lines" aria-hidden="true"></span><span class="sr" data-i18n="menu">Menu</span>
+    </button>
+    <nav class="menu" id="menu" aria-label="Hovedmenu">
+      <ul>
+        <li><a href="#/games" data-route="games" data-i18n="nav.games">Spil</a></li>
+        <li><a href="#/sessions" data-route="sessions" data-i18n="nav.sessions">Sessioner</a></li>
+        <li><a href="#/servers" data-route="servers" data-i18n="nav.servers">Servere</a></li>
+        <li data-role="admin"><a href="#/docs" data-route="docs" data-i18n="nav.docs">Dokumenter</a></li>
+        <li data-role="admin"><a href="#/files" data-route="files" data-i18n="nav.files">Filer</a></li>
+        <li data-role="admin"><a href="#/admin" data-route="admin" data-i18n="nav.admin">Admin</a></li>
+      </ul>
+      <div class="menu__tools">
+        <button class="chip chip--ghost" id="lang" type="button" aria-label="Skift sprog / Change language">DA | EN</button>
+        <button class="btn btn--gold" id="logout" type="button" data-i18n="logout">Log ud</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="view" tabindex="-1"></main>
+<footer class="ver" id="ver"></footer>
+
+<dialog id="picker" aria-labelledby="picker-title">
+  <h2 id="picker-title"></h2>
+  <p id="picker-sub"></p>
+  <div class="picker__buttons" id="picker-buttons"></div>
+  <button class="chip chip--ghost" id="picker-cancel" type="button" data-i18n="cancel">Annuller</button>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script src="/assets/app.js" defer></script>
+</body>
+</html>

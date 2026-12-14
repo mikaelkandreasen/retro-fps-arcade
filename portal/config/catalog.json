@@ -1,0 +1,843 @@
+{
+  "_comment": "Edit this file to add games (validated under Admin). 'launcher' must match a script in /srv/retro-arcade/launchers/<launcher>.sh. config_dir/save_dir are relative to the player's persistent mounts. Players/servers IPs are examples from the spec: adapt them to your LAN.",
+  "schema_version": 1,
+  "players": [
+    {
+      "id": "1",
+      "name": "Player 1",
+      "host": "192.168.1.240",
+      "port": 8483,
+      "url": "https://192.168.1.240:8483/"
+    },
+    {
+      "id": "2",
+      "name": "Player 2",
+      "host": "192.168.1.241",
+      "port": 8483,
+      "url": "https://192.168.1.241:8483/"
+    }
+  ],
+  "servers": [
+    {
+      "id": "quake3",
+      "name": "Quake III Arena",
+      "game": "quake3",
+      "host": "192.168.1.242",
+      "port": 27960,
+      "protocol": "q3",
+      "join": "192.168.1.242:27960"
+    },
+    {
+      "id": "openarena",
+      "name": "OpenArena",
+      "game": "openarena",
+      "host": "192.168.1.244",
+      "port": 27960,
+      "protocol": "q3",
+      "join": "192.168.1.244:27960"
+    }
+  ],
+  "games": [
+    {
+      "id": "quake3",
+      "title": "Quake III Arena",
+      "category": "arena",
+      "genre": "FPS",
+      "year": 1999,
+      "engine": "ioquake3",
+      "install_method": "Native Linux engine + originale pak-filer",
+      "requires_original_files": true,
+      "launcher": "quake3",
+      "multiplayer": {
+        "status": "planned",
+        "mode": "deathmatch",
+        "max_players": 2
+      },
+      "config_dir": "config/quake3",
+      "save_dir": "saves/quake3",
+      "test_status": "planned",
+      "phase": "MVP",
+      "priority": "mvp",
+      "favorite_default": false,
+      "description": {
+        "da": "Første MVP. Hurtig arena-shooter med veldokumenteret dedikeret server.",
+        "en": "First MVP. Fast arena shooter with a well-documented dedicated server."
+      },
+      "files": [
+        {
+          "label": "pak0.pk3",
+          "target": "games",
+          "dir": "quake3/baseq3",
+          "required": true,
+          "source": {
+            "da": "Din cd (Q3Arena\\baseq3), Steam eller GOG (mappen baseq3)",
+            "en": "Your CD (Q3Arena\\baseq3), Steam or GOG (baseq3 folder)"
+          },
+          "file": "pak0.pk3"
+        },
+        {
+          "label": "pak1.pk3 … pak8.pk3",
+          "target": "games",
+          "dir": "quake3/baseq3",
+          "required": false,
+          "source": {
+            "da": "Gratis patch 1.32 fra id Software",
+            "en": "Free patch 1.32 from id Software"
+          },
+          "file": "pak1.pk3"
+        },
+        {
+          "label": "ioquake3 (Linux x86_64-klient)",
+          "target": "engines",
+          "dir": "ioquake3",
+          "required": true,
+          "source": {
+            "da": "Linux-bygning af ioquake3 (ikke afklaret hvor den hentes, se docs/05)",
+            "en": "Linux build of ioquake3 (source of a ready binary not settled, see docs/05)"
+          },
+          "file": "ioquake3.x86_64"
+        }
+      ]
+    },
+    {
+      "id": "openarena",
+      "title": "OpenArena",
+      "category": "arena",
+      "genre": "FPS",
+      "year": 2005,
+      "engine": "ioquake3 (OpenArena 0.8.8)",
+      "install_method": "Gratis: pak openarena-0.8.8.zip ud i engines/openarena",
+      "requires_original_files": false,
+      "launcher": "openarena",
+      "multiplayer": {
+        "status": "planned",
+        "mode": "deathmatch",
+        "max_players": 2
+      },
+      "config_dir": "config/openarena",
+      "save_dir": "saves/openarena",
+      "test_status": "planned",
+      "phase": "MVP",
+      "priority": "mvp",
+      "favorite_default": false,
+      "description": {
+        "da": "Gratis arena-shooter i Quake III-stil. Kræver ingen originalfiler, ideel til at teste hele kæden.",
+        "en": "Free Quake III style arena shooter. Needs no original files, ideal for testing the whole chain."
+      },
+      "files": [
+        {
+          "label": "openarena.x86_64",
+          "target": "engines",
+          "dir": "openarena",
+          "required": true,
+          "source": {
+            "da": "Hentes automatisk af retro-hostprep (gratis)",
+            "en": "Downloaded automatically by retro-hostprep (free)"
+          },
+          "file": "openarena.x86_64",
+          "auto": true
+        },
+        {
+          "label": "baseoa/pak0.pk3",
+          "target": "engines",
+          "dir": "openarena/baseoa",
+          "required": true,
+          "source": {
+            "da": "Samme zip: openarena-0.8.8.zip",
+            "en": "Same zip: openarena-0.8.8.zip"
+          },
+          "file": "pak0.pk3",
+          "auto": true
+        },
+        {
+          "label": "oa_ded.x86_64 (server)",
+          "target": "engines",
+          "dir": "openarena",
+          "required": true,
+          "source": {
+            "da": "Samme zip: openarena-0.8.8.zip",
+            "en": "Same zip: openarena-0.8.8.zip"
+          },
+          "file": "oa_ded.x86_64",
+          "auto": true
+        }
+      ]
+    },
+    {
+      "id": "quake2",
+      "title": "Quake II",
+      "category": "classic",
+      "genre": "FPS",
+      "year": 1997,
+      "engine": "Yamagi Quake II",
+      "install_method": "Native Linux engine + originale pak-filer",
+      "requires_original_files": true,
+      "launcher": "quake2",
+      "multiplayer": {
+        "status": "planned",
+        "mode": "coop/deathmatch",
+        "max_players": 2
+      },
+      "config_dir": "config/quake2",
+      "save_dir": "saves/quake2",
+      "test_status": "planned",
+      "phase": "1",
+      "priority": "high",
+      "favorite_default": false,
+      "description": {
+        "da": "Klassisk single- og multiplayer via Yamagi Quake II.",
+        "en": "Classic single and multiplayer via Yamagi Quake II."
+      },
+      "files": [
+        {
+          "label": "baseq2/pak0.pak",
+          "target": "games",
+          "dir": "quake2/baseq2",
+          "required": true,
+          "source": {
+            "da": "Din originale cd, Steam eller GOG",
+            "en": "Your original CD, Steam or GOG"
+          },
+          "file": "pak0.pak"
+        },
+        {
+          "label": "Motor (fx Yamagi Quake II)",
+          "target": "engines",
+          "dir": "quake2",
+          "required": true,
+          "source": {
+            "da": "Åben motor, Linux-bygning",
+            "en": "Open engine, Linux build"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ut99",
+      "title": "Unreal Tournament 1999",
+      "category": "arena",
+      "genre": "FPS",
+      "year": 1999,
+      "engine": "OldUnreal patch",
+      "install_method": "Linux-patch + originale spilfiler",
+      "requires_original_files": true,
+      "launcher": "ut99",
+      "multiplayer": {
+        "status": "planned",
+        "mode": "deathmatch",
+        "max_players": 2
+      },
+      "config_dir": "config/ut99",
+      "save_dir": "saves/ut99",
+      "test_status": "planned",
+      "phase": "1",
+      "priority": "high",
+      "favorite_default": false,
+      "description": {
+        "da": "UT99 med OldUnreal-patch til moderne systemer.",
+        "en": "UT99 with the OldUnreal patch for modern systems."
+      },
+      "files": [
+        {
+          "label": "Hele spilmappen (GOTY)",
+          "target": "games",
+          "dir": "unreal-tournament",
+          "required": true,
+          "source": {
+            "da": "Cd, GOG eller Steam",
+            "en": "CD, GOG or Steam"
+          }
+        },
+        {
+          "label": "OldUnreal 469-patch (Linux)",
+          "target": "engines",
+          "dir": "ut99",
+          "required": false,
+          "source": {
+            "da": "Fællesskabets patch til Linux",
+            "en": "Community patch for Linux"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cs15",
+      "title": "Counter-Strike 1.5",
+      "category": "tactical",
+      "genre": "FPS",
+      "year": 2003,
+      "engine": "GoldSrc / Wine",
+      "install_method": "Wine + originale filer",
+      "requires_original_files": true,
+      "launcher": "cs15",
+      "multiplayer": {
+        "status": "planned",
+        "mode": "LAN / direct IP",
+        "max_players": 2
+      },
+      "config_dir": "config/cs15",
+      "save_dir": "saves/cs15",
+      "test_status": "planned",
+      "phase": "1",
+      "priority": "high",
+      "favorite_default": false,
+      "description": {
+        "da": "Skal testes med LAN/direct IP. WON-infrastruktur forudsættes ikke.",
+        "en": "To be tested over LAN/direct IP. WON infrastructure is not assumed."
+      },
+      "files": [
+        {
+          "label": "Spilmappen (version 1.5)",
+          "target": "games",
+          "dir": "counter-strike-15",
+          "required": true,
+          "source": {
+            "da": "Gammel cd/installation; Steam har 1.6, ikke 1.5",
+            "en": "Old CD/install; Steam has 1.6, not 1.5"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rtcw",
+      "title": "Return to Castle Wolfenstein",
+      "category": "classic",
+      "genre": "FPS",
+      "year": 2001,
+      "engine": "ioRTCW",
+      "install_method": "Native Linux engine + originale pak-filer",
+      "requires_original_files": true,
+      "launcher": "rtcw",
+      "multiplayer": {
+        "status": "planned",
+        "mode": "deathmatch",
+        "max_players": 2
+      },
+      "config_dir": "config/rtcw",
+      "save_dir": "saves/rtcw",
+      "test_status": "planned",
+      "phase": "1",
+      "priority": "high",
+      "favorite_default": false,
+      "description": {
+        "da": "RTCW via ioRTCW.",
+        "en": "RTCW via ioRTCW."
+      },
+      "files": [
+        {
+          "label": "main/pak0.pk3",
+          "target": "games",
+          "dir": "rtcw/main",
+          "required": true,
+          "source": {
+            "da": "Din originale cd, Steam eller GOG",
+            "en": "Your original CD, Steam or GOG"
+          },
+          "file": "pak0.pk3"
+        },
+        {
+          "label": "mp_pak0–5, sp_pak1–4",
+          "target": "games",
+          "dir": "rtcw/main",
+          "required": false,
+          "source": {
+            "da": "Din originale cd, Steam eller GOG",
+            "en": "Your original CD, Steam or GOG"
+          },
+          "file": "mp_pak0.pk3"
+        },
+        {
+          "label": "Motor (iortcw)",
+          "target": "engines",
+          "dir": "rtcw",
+          "required": true,
+          "source": {
+            "da": "Åben motor, Linux-bygning",
+            "en": "Open engine, Linux build"
+          }
+        }
+      ]
+    },
+    {
+      "id": "contract-jack",
+      "title": "Contract J.A.C.K.",
+      "category": "classic",
+      "genre": "FPS",
+      "year": 2003,
+      "engine": "Wine",
+      "install_method": "Wine + originale filer",
+      "requires_original_files": true,
+      "launcher": "contract-jack",
+      "multiplayer": {
+        "status": "none",
+        "mode": "deathmatch",
+        "max_players": 2
+      },
+      "config_dir": "config/contract-jack",
+      "save_dir": "saves/contract-jack",
+      "test_status": "planned",
+      "phase": "1",
+      "priority": "compat",
+      "favorite_default": false,
+      "description": {
+        "da": "Kompatibilitetstest.",
+        "en": "Compatibility test."
+      },
+      "files": [
+        {
+          "label": "Hele spilmappen",
+          "target": "games",
+          "dir": "contract-jack",
+          "required": true,
+          "source": {
+            "da": "Cd (svær at få fat i digitalt)",
+            "en": "CD (hard to get digitally)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rune",
+      "title": "Rune: Viking Warlord",
+      "category": "action",
+      "genre": "Action",
+      "year": 2000,
+      "engine": "Wine / Proton",
+      "install_method": "Wine/Proton + originale filer",
+      "requires_original_files": true,
+      "launcher": "rune",
+      "multiplayer": {
+        "status": "none",
+        "mode": "deathmatch",
+        "max_players": 2
+      },
+      "config_dir": "config/rune",
+      "save_dir": "saves/rune",
+      "test_status": "planned",
+      "phase": "1",
+      "priority": "compat",
+      "favorite_default": false,
+      "description": {
+        "da": "Kompatibilitetstest.",
+        "en": "Compatibility test."
+      },
+      "files": [
+        {
+          "label": "Hele spilmappen",
+          "target": "games",
+          "dir": "rune",
+          "required": true,
+          "source": {
+            "da": "Cd, GOG eller Steam",
+            "en": "CD, GOG or Steam"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ut2004",
+      "title": "Unreal Tournament 2004",
+      "category": "arena",
+      "genre": "FPS",
+      "year": 2004,
+      "engine": "Linux / kompatibilitet",
+      "install_method": "Afklares",
+      "requires_original_files": true,
+      "launcher": null,
+      "multiplayer": {
+        "status": "planned",
+        "mode": "deathmatch",
+        "max_players": 2
+      },
+      "config_dir": "config/ut2004",
+      "save_dir": "saves/ut2004",
+      "test_status": "planned",
+      "phase": "2",
+      "priority": "later",
+      "favorite_default": false,
+      "description": {
+        "da": "Senere. Kompatibilitet afklares.",
+        "en": "Later. Compatibility to be determined."
+      },
+      "files": [
+        {
+          "label": "Hele spilmappen + patches",
+          "target": "games",
+          "dir": "unreal-tournament-2004",
+          "required": true,
+          "source": {
+            "da": "Cd, Steam eller GOG",
+            "en": "CD, Steam or GOG"
+          }
+        }
+      ]
+    },
+    {
+      "id": "half-life",
+      "title": "Half-Life",
+      "category": "classic",
+      "genre": "FPS",
+      "year": 1998,
+      "engine": "GoldSrc",
+      "install_method": "Afklares",
+      "requires_original_files": true,
+      "launcher": null,
+      "multiplayer": {
+        "status": "planned",
+        "mode": "deathmatch",
+        "max_players": 2
+      },
+      "config_dir": "config/half-life",
+      "save_dir": "saves/half-life",
+      "test_status": "planned",
+      "phase": "2",
+      "priority": "later",
+      "favorite_default": false,
+      "description": {
+        "da": "Senere.",
+        "en": "Later."
+      },
+      "files": [
+        {
+          "label": "Installeres via Steam i spillerens session",
+          "target": "games",
+          "dir": "half-life",
+          "required": false,
+          "source": {
+            "da": "Steam (Linux-version findes)",
+            "en": "Steam (a Linux version exists)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "moh-aa",
+      "title": "Medal of Honor: Allied Assault",
+      "category": "tactical",
+      "genre": "FPS",
+      "year": 2002,
+      "engine": "Wine / OpenMoHAA",
+      "install_method": "Afklares",
+      "requires_original_files": true,
+      "launcher": null,
+      "multiplayer": {
+        "status": "planned",
+        "mode": "deathmatch",
+        "max_players": 2
+      },
+      "config_dir": "config/moh-aa",
+      "save_dir": "saves/moh-aa",
+      "test_status": "planned",
+      "phase": "2",
+      "priority": "later",
+      "favorite_default": false,
+      "description": {
+        "da": "Senere.",
+        "en": "Later."
+      },
+      "files": [
+        {
+          "label": "main/pak0.pk3 m.fl.",
+          "target": "games",
+          "dir": "medal-of-honor/main",
+          "required": true,
+          "source": {
+            "da": "Cd eller GOG",
+            "en": "CD or GOG"
+          },
+          "file": "pak0.pk3"
+        },
+        {
+          "label": "Motor (OpenMoHAA)",
+          "target": "engines",
+          "dir": "openmohaa",
+          "required": true,
+          "source": {
+            "da": "Åben motor, Linux-bygning",
+            "en": "Open engine, Linux build"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cod2",
+      "title": "Call of Duty 2",
+      "category": "tactical",
+      "genre": "FPS",
+      "year": 2005,
+      "engine": "Wine / Proton",
+      "install_method": "Afklares",
+      "requires_original_files": true,
+      "launcher": null,
+      "multiplayer": {
+        "status": "planned",
+        "mode": "deathmatch",
+        "max_players": 2
+      },
+      "config_dir": "config/cod2",
+      "save_dir": "saves/cod2",
+      "test_status": "planned",
+      "phase": "2",
+      "priority": "later",
+      "favorite_default": false,
+      "description": {
+        "da": "Senere.",
+        "en": "Later."
+      },
+      "files": [
+        {
+          "label": "Hele spilmappen (Windows-spil)",
+          "target": "games",
+          "dir": "call-of-duty-2",
+          "required": true,
+          "source": {
+            "da": "Cd eller Steam; kræver Proton i Steam",
+            "en": "CD or Steam; needs Proton in Steam"
+          }
+        }
+      ]
+    },
+    {
+      "id": "serious-sam",
+      "title": "Serious Sam",
+      "category": "action",
+      "genre": "FPS",
+      "year": 2001,
+      "engine": "Native / kompatibilitet",
+      "install_method": "Afklares",
+      "requires_original_files": true,
+      "launcher": null,
+      "multiplayer": {
+        "status": "planned",
+        "mode": "coop",
+        "max_players": 2
+      },
+      "config_dir": "config/serious-sam",
+      "save_dir": "saves/serious-sam",
+      "test_status": "planned",
+      "phase": "2",
+      "priority": "later",
+      "favorite_default": false,
+      "description": {
+        "da": "Senere.",
+        "en": "Later."
+      },
+      "files": [
+        {
+          "label": "Spildata (Classic HD eller cd)",
+          "target": "games",
+          "dir": "serious-sam",
+          "required": true,
+          "source": {
+            "da": "Steam, GOG eller cd",
+            "en": "Steam, GOG or CD"
+          }
+        }
+      ]
+    },
+    {
+      "id": "et-legacy",
+      "title": "Wolfenstein: Enemy Territory",
+      "category": "tactical",
+      "genre": "FPS",
+      "year": 2003,
+      "engine": "ET: Legacy",
+      "install_method": "Native Linux engine + gratis spildata",
+      "requires_original_files": false,
+      "launcher": null,
+      "multiplayer": {
+        "status": "planned",
+        "mode": "objective",
+        "max_players": 2
+      },
+      "config_dir": "config/et-legacy",
+      "save_dir": "saves/et-legacy",
+      "test_status": "planned",
+      "phase": "2",
+      "priority": "later",
+      "favorite_default": false,
+      "description": {
+        "da": "Senere.",
+        "en": "Later."
+      },
+      "files": [
+        {
+          "label": "etmain/pak0–2.pk3",
+          "target": "games",
+          "dir": "et-legacy/etmain",
+          "required": true,
+          "source": {
+            "da": "ET er gratis; ET Legacy-installationen kan hente dem (tjek)",
+            "en": "ET is free; the ET Legacy installer can fetch them (verify)"
+          },
+          "file": "pak0.pk3"
+        },
+        {
+          "label": "Motor (ET Legacy)",
+          "target": "engines",
+          "dir": "et-legacy",
+          "required": true,
+          "source": {
+            "da": "Åben motor, Linux-bygning",
+            "en": "Open engine, Linux build"
+          }
+        }
+      ]
+    },
+    {
+      "id": "xonotic",
+      "title": "Xonotic",
+      "category": "arena",
+      "genre": "FPS",
+      "year": 2011,
+      "engine": "DarkPlaces (Xonotic 0.8.6)",
+      "install_method": "Gratis: hentes automatisk af retro-hostprep",
+      "requires_original_files": false,
+      "launcher": "xonotic",
+      "multiplayer": {
+        "status": "planned",
+        "mode": "deathmatch",
+        "max_players": 2
+      },
+      "config_dir": "config/xonotic",
+      "save_dir": "saves/xonotic",
+      "test_status": "planned",
+      "phase": "MVP",
+      "priority": "mvp",
+      "favorite_default": false,
+      "description": {
+        "da": "Gratis, hurtig arena-shooter i Quake/UT-stil. Ingen originalfiler.",
+        "en": "Free fast arena shooter in Quake/UT style. No original files needed."
+      },
+      "files": [
+        {
+          "label": "Xonotic-programmet (xonotic-linux64-sdl)",
+          "target": "engines",
+          "dir": "xonotic",
+          "required": true,
+          "source": {
+            "da": "Hentes automatisk af retro-hostprep (xonotic-0.8.6.zip, 1,2 GB, SHA-512 kontrolleret)",
+            "en": "Downloaded automatically by retro-hostprep (xonotic-0.8.6.zip, 1.2 GB, SHA-512 verified)"
+          },
+          "file": "xonotic-linux64-sdl",
+          "auto": true
+        },
+        {
+          "label": "Spildata (data/)",
+          "target": "engines",
+          "dir": "xonotic",
+          "required": true,
+          "source": {
+            "da": "Samme zip",
+            "en": "Same zip"
+          },
+          "file": "data",
+          "auto": true
+        }
+      ]
+    },
+    {
+      "id": "urbanterror",
+      "title": "Urban Terror",
+      "category": "tactical",
+      "genre": "FPS",
+      "year": 2000,
+      "engine": "ioquake3 (Urban Terror 4.3.4)",
+      "install_method": "Gratis: hentes automatisk af retro-hostprep",
+      "requires_original_files": false,
+      "launcher": "urbanterror",
+      "multiplayer": {
+        "status": "planned",
+        "mode": "deathmatch",
+        "max_players": 2
+      },
+      "config_dir": "config/urbanterror",
+      "save_dir": "saves/urbanterror",
+      "test_status": "planned",
+      "phase": "MVP",
+      "priority": "mvp",
+      "favorite_default": false,
+      "description": {
+        "da": "Gratis taktisk shooter i Quake III-motoren. Ingen originalfiler.",
+        "en": "Free tactical shooter on the Quake III engine. No original files needed."
+      },
+      "files": [
+        {
+          "label": "Quake3-UrT.x86_64",
+          "target": "engines",
+          "dir": "urbanterror",
+          "required": true,
+          "source": {
+            "da": "Hentes automatisk af retro-hostprep (UrbanTerror434_full.zip, 1,5 GB, MD5 + SHA-256 kontrolleret)",
+            "en": "Downloaded automatically by retro-hostprep (UrbanTerror434_full.zip, 1.5 GB, MD5 + SHA-256 verified)"
+          },
+          "file": "Quake3-UrT.x86_64",
+          "auto": true
+        },
+        {
+          "label": "Spildata (q3ut4/)",
+          "target": "engines",
+          "dir": "urbanterror",
+          "required": true,
+          "source": {
+            "da": "Samme zip",
+            "en": "Same zip"
+          },
+          "file": "q3ut4",
+          "auto": true
+        }
+      ]
+    },
+    {
+      "id": "freedoom",
+      "title": "Freedoom",
+      "category": "classic",
+      "genre": "FPS",
+      "year": 2003,
+      "engine": "Doom-motor (GZDoom m.fl.) + Freedoom 0.13.0",
+      "install_method": "Gratis spildata hentes automatisk; Doom-motor skal installeres",
+      "requires_original_files": false,
+      "launcher": "freedoom",
+      "multiplayer": {
+        "status": "planned",
+        "mode": "coop",
+        "max_players": 2
+      },
+      "config_dir": "config/freedoom",
+      "save_dir": "saves/freedoom",
+      "test_status": "planned",
+      "phase": "MVP",
+      "priority": "mvp",
+      "favorite_default": false,
+      "description": {
+        "da": "Gratis, komplet erstatning for Doom-spildata. Kræver en Doom-motor som GZDoom.",
+        "en": "Free complete replacement for the Doom game data. Needs a Doom engine such as GZDoom."
+      },
+      "files": [
+        {
+          "label": "freedoom2.wad",
+          "target": "games",
+          "dir": "freedoom",
+          "required": true,
+          "source": {
+            "da": "Hentes automatisk af retro-hostprep (freedoom-0.13.0.zip, 24 MB)",
+            "en": "Downloaded automatically by retro-hostprep (freedoom-0.13.0.zip, 24 MB)"
+          },
+          "file": "freedoom2.wad",
+          "auto": true
+        },
+        {
+          "label": "Doom-motor (GZDoom)",
+          "target": "engines",
+          "dir": "gzdoom",
+          "required": true,
+          "source": {
+            "da": "Installér selv: GZDoom i spillerens session, eller læg en Linux-bygning i engines/gzdoom",
+            "en": "Install yourself: GZDoom inside the player session, or put a Linux build in engines/gzdoom"
+          },
+          "file": "gzdoom"
+        }
+      ]
+    }
+  ]
+}
