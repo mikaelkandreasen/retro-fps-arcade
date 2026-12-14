@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.3 (2026-12-14)
+- Spillercontainerne fik fejlen `runuser: cannot open session: Permission denied` ved start. Rettelser i `stacks/players/compose.yaml`: `apparmor=unconfined` (systemd i container kan ikke køre under Docker's standard-AppArmor-profil), `SYS_RESOURCE` (PAM-grænser) og `/dev/input` som tmpfs med `dev` (som i Steam Headless' egen skabelon; uden `dev` kan virtuelle inputenheder ikke oprettes).
+- Årsagen til selve fejlen er ikke bekræftet; rettelserne er min bedste vurdering ud fra forskellen mellem vores opsætning og den officielle skabelon.
+
 ## 1.7.2 (2026-12-14)
 - Rettet: Urban Terror blev afvist i den første rigtige kørsel, fordi den SHA-256, jeg havde fra en tredjepartskilde, ikke passede, mens MD5 passede. SHA-256 er nu den værdi, der blev målt ved den hentning. Kontrollen er derfor MD5 fra SlackBuilds plus den målte SHA-256; ingen af dem er fra udgiveren.
 - Hostprep-stakken sender nu også `*_URLS`, `*_MD5`, `*_SHA256`, `*_SHA512` og `FREEDOOM_SIZE` videre, så en kontrolsum kan rettes i Dockhand uden ny version.

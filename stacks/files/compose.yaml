@@ -6,7 +6,7 @@ name: retro-files
 
 services:
   retro-smb:
-    image: ${ARCADE_REGISTRY:-ghcr.io/mikaelkandreasen}/retro-arcade-smb:${ARCADE_VERSION:-1.7.2}
+    image: ${ARCADE_REGISTRY:-ghcr.io/mikaelkandreasen}/retro-arcade-smb:${ARCADE_VERSION:-1.7.3}
     build:
       context: ../..
       dockerfile: samba/Dockerfile

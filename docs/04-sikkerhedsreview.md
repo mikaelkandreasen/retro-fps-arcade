@@ -105,3 +105,8 @@ Jeg har ikke kørt Photobooths testsuite eller scannet dens afhængigheder dynam
 1. B-1 (`BIND_ADDRESS=127.0.0.1` eller `TRUSTED_PROXIES`) og B-2 (stærk rclone-kode, `ADMIN_PASSWORD` ≥ 12 tegn).
 2. A-1 VLAN for player-IP'erne før første spil.
 3. B-3 kvote, B-4 `Secure`, så pinning af images (A-6/B-2).
+
+
+## Tillæg (v1.7.3): spillercontainere uden AppArmor-profil
+
+`stacks/players/compose.yaml` sætter `apparmor=unconfined` og tilføjer `SYS_RESOURCE`. Det svækker isolationen af spillercontainerne yderligere (de kører allerede med `seccomp=unconfined`, `systempaths=unconfined` og `SYS_ADMIN`, som Steam Headless v2 kræver). Spillercontainerne er derfor ikke en sikkerhedsgrænse mod en ondsindet spilfil: læg kun spil ind, du stoler på. Portal, spilservere og Samba er upåvirket.

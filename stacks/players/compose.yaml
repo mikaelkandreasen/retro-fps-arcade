@@ -15,8 +15,9 @@ x-player-common: &player
     - seccomp=unconfined
     - systempaths=unconfined
     - writable-cgroups=true
+    - apparmor=unconfined      # Ubuntu/Debian-værter: docker-default AppArmor blokerer systemd-i-container (PAM-session fejlede uden)
   cgroup: private
-  cap_add: [SYS_ADMIN, SYS_PTRACE, NET_ADMIN, DAC_READ_SEARCH, SYS_NICE]
+  cap_add: [SYS_ADMIN, SYS_PTRACE, NET_ADMIN, DAC_READ_SEARCH, SYS_NICE, SYS_RESOURCE]
   device_cgroup_rules: ["c 13:* rmw"]
   devices:
     - ${GPU_RENDER_NODE:-/dev/dri/renderD128}:${GPU_RENDER_NODE:-/dev/dri/renderD128}
@@ -27,7 +28,7 @@ x-player-common: &player
   stop_signal: SIGRTMIN+3
   stop_grace_period: 30s
   pids_limit: 8192
-  tmpfs: [/run, /run/lock, /tmp, /dev/input]
+  tmpfs: [/run, /run/lock, /tmp, "/dev/input:rw,dev,mode=0755"]
   environment: &player-env
     PUID: ${PUID:-1000}
     PGID: ${PGID:-1000}
