@@ -10,7 +10,7 @@ Selvhostet retro-FPS-platform: spil klassiske PC-spil i Chrome/Edge på LAN. To 
 |---|---|
 | `docs/` | `00-review` (senior review), `01-kravspec-v1.1`, `02-dockhand-runbook`, `03-design`, `04-sikkerhedsreview`, `05-spilfiler`, `06-ressourceforbrug` (portalen viser dem under Dokumenter) |
 | `stacks/` | Dockhand-stacks: `hostprep` (engangs), `players`, `gameservers`, `portal`, valgfri `files` |
-| `samba/` | Image til den valgfri Samba-deling (stack `retro-files`) |
+| `samba/` | Image til den valgfri Samba-deling (profilen `files` i stakken `retro-arcade`) |
 | `hostprep/` | Image til engangsstacken, der forbereder værten uden SSH (mapper, moduler, sysctl, rapport, valgfri shim) |
 | `portal/` | Portal (Python, kun standardbibliotek + `markdown`), SAEM-design, `config/catalog.json` |
 | `gameservers/` | `quake3` (ioquake3) og `openarena` dedikerede servere (spilfiler mountes, bages aldrig ind) |

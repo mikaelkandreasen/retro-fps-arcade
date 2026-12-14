@@ -31,9 +31,9 @@ Ubuntu Server (LTS), Docker Engine fra Dockers officielle apt-repo (ikke Snap), 
 
 | Stack | Services | Formål | Rettigheder |
 |---|---|---|---|
-| `retro-players` | `retro-player-1`, `retro-player-2` | Gaming-sessioner (Steam Headless v2) | Udvidede (se §9), kun her |
-| `retro-gameservers` | `retro-q3-server` (flere senere) | Dedikerede multiplayer-servere | Ingen ekstra |
-| `retro-portal` | `retro-portal`, `retro-backup` | Portal, backup | Ingen devices, ingen Docker socket |
+| `retro-arcade` (spillere) | `retro-player-1`, `retro-player-2` | Gaming-sessioner (Steam Headless v2) | Udvidede (se §9), kun her |
+| `retro-arcade` (servere) | `retro-q3-server` (flere senere) | Dedikerede multiplayer-servere | Ingen ekstra |
+| `retro-arcade` (portal) | `retro-portal`, `retro-backup` | Portal, backup | Ingen devices, ingen Docker socket |
 
 Stakkene må ikke have unødvendige afhængigheder. Spilservere og portal kan genstartes uden at afbryde spillerne. `retro-monitoring` udgår: overvågning sker med eksisterende værktøjer og portalens statussider.
 
@@ -132,10 +132,10 @@ Der fortsættes kun, når gaten er opfyldt.
 | 1 | Docker (apt-repo), Compose, kernel/cgroups | `docker info` ok, cgroup2fs |
 | 2 | `host/bootstrap.sh`: moduler, sysctl, mapper | `/dev/uinput`, `/dev/uhid`, `/dev/fuse` findes; VAAPI testet |
 | 3 | Mappestruktur og ejerskab | UID/GID verificeret før `chown` |
-| 4 | Stack `retro-players` med **kun player 1** | **G1:** SHUI åbner, login, billede, lyd, input |
+| 4 | Stak `retro-arcade` med **kun player 1** | **G1:** SHUI åbner, login, billede, lyd, input |
 | 5 | Browserstreaming-test | AT-03…AT-06 bestået, reconnect virker |
 | 6 | Player 2, macvlan | **G2:** to desktops uden spil, ≥ 2 GB ledig RAM, ingen swap-aktivitet i 15 min |
-| 7 | Quake III + `retro-gameservers` | **G3:** to spil samtidig · **G4:** begge i samme server |
+| 7 | Quake III (profilen `quake3`) | **G3:** to spil samtidig · **G4:** begge i samme server |
 | 8 | Resterende spil i rækkefølge | Pr. spil: guide, launcher, config, saves, MP, testresultat |
 | 9 | Portal, `LAUNCH_ENABLED`, `PROBE_ENABLED` | AT-14 |
 | 10 | Backup, gendannelse, genstartstest | AT-12, AT-13 |

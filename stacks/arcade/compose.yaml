@@ -1,0 +1,244 @@
+# Stak 2/2: retro-arcade  - alt der skal køre: spillere, spilservere, portal, backup (+ valgfri Samba).
+# Dockhand Git stack, sti: stacks/arcade/compose.yaml. Den eneste anden stak er retro-hostprep (engangs, slettes bagefter).
+#
+# Profiler (COMPOSE_PROFILES, kommasepareret): player2 = anden spiller, quake3 = Quake III-server (kræver egne filer),
+# files = Samba-deling til spilfiler. Tom = spiller 1 + OpenArena-server + portal + backup.
+# Denne stak ejer macvlan-netværket `retro_lan`. Spillerne kører med brede rettigheder (se docs/04-sikkerhedsreview.md),
+# resten har cap_drop ALL; et redeploy af stakken kan genstarte spillernes sessioner.
+name: retro-arcade
+
+x-player-common: &player
+  image: josh5/steam-headless:${STEAM_HEADLESS_TAG:-2}
+  restart: unless-stopped
+  shm_size: 2g
+  security_opt:
+    - seccomp=unconfined
+    - systempaths=unconfined
+    - writable-cgroups=true
+    - apparmor=unconfined      # Ubuntu/Debian-værter: docker-default AppArmor blokerer systemd-i-container (PAM-session fejlede uden)
+  cgroup: private
+  cap_add: [SYS_ADMIN, SYS_PTRACE, NET_ADMIN, DAC_READ_SEARCH, SYS_NICE, SYS_RESOURCE]
+  device_cgroup_rules: ["c 13:* rmw"]
+  devices:
+    - ${GPU_RENDER_NODE:-/dev/dri/renderD128}:${GPU_RENDER_NODE:-/dev/dri/renderD128}
+    - /dev/fuse:/dev/fuse
+    - /dev/uinput:/dev/uinput
+    - /dev/uhid:/dev/uhid
+  group_add: ["${RENDER_GID:-992}"]
+  stop_signal: SIGRTMIN+3
+  stop_grace_period: 30s
+  pids_limit: 8192
+  tmpfs: [/run, /run/lock, /tmp, "/dev/input:rw,dev,mode=0755"]
+  environment: &player-env
+    PUID: ${PUID:-1000}
+    PGID: ${PGID:-1000}
+    TZ: ${TZ:-Europe/Copenhagen}
+    STEAM_HEADLESS_SESSION_MODE: desktop
+    ENABLE_STEAM_SYSTEMD_SERVICE: "false"   # retro titles do not need Steam running (saves RAM)
+    COMPOSITOR_RENDER_DEVICE: ${GPU_RENDER_NODE:-/dev/dri/renderD128}
+    ENCODER_RENDER_DEVICE: ${GPU_RENDER_NODE:-/dev/dri/renderD128}
+  # Limits protect the other services on the host; tune after measuring (AT-04, AT-06).
+  mem_limit: ${PLAYER_MEM_LIMIT:-5g}
+  memswap_limit: ${PLAYER_MEM_LIMIT:-5g}
+  cpus: ${PLAYER_CPUS:-4.0}
+  logging: {driver: json-file, options: {max-size: 10m, max-file: "3"}}
+
+
+services:
+  retro-player-1:
+    <<: *player
+    container_name: retro-player-1
+    hostname: retro-player-1
+    mac_address: ${PLAYER1_MAC}
+    networks:
+      retro_lan: {ipv4_address: "${PLAYER1_IP}"}
+    volumes:
+      - /srv/retro-arcade/players/player-1/home:/home/steamheadless
+      - /srv/retro-arcade/players/player-1/state:/var/lib/steam-headless
+      - /srv/retro-arcade/players/player-1/journal:/var/log/journal
+      - /srv/retro-arcade/games:/mnt/games
+      - /srv/retro-arcade/engines:/mnt/engines:ro
+      - /srv/retro-arcade/saves/player-1:/mnt/saves
+      - /srv/retro-arcade/run/player-1:/arcade/run
+      - /srv/retro-arcade/launchers:/arcade/launchers:ro
+      - /opt/retro-arcade/scripts/arcade-launcher.sh:/arcade/bin/arcade-launcher.sh:ro
+      - /etc/localtime:/run/host-localtime:ro
+      - /sys/devices/virtual/input:/sys/devices/virtual/input:ro
+
+  retro-player-2:
+    <<: *player
+    profiles: ["player2"]        # off until Gate G1 is passed: set COMPOSE_PROFILES=player2 (runbook step 6)
+    container_name: retro-player-2
+    hostname: retro-player-2
+    mac_address: ${PLAYER2_MAC}
+    networks:
+      retro_lan: {ipv4_address: "${PLAYER2_IP}"}
+    volumes:
+      - /srv/retro-arcade/players/player-2/home:/home/steamheadless
+      - /srv/retro-arcade/players/player-2/state:/var/lib/steam-headless
+      - /srv/retro-arcade/players/player-2/journal:/var/log/journal
+      - /srv/retro-arcade/games:/mnt/games
+      - /srv/retro-arcade/engines:/mnt/engines:ro
+      - /srv/retro-arcade/saves/player-2:/mnt/saves
+      - /srv/retro-arcade/run/player-2:/arcade/run
+      - /srv/retro-arcade/launchers:/arcade/launchers:ro
+      - /opt/retro-arcade/scripts/arcade-launcher.sh:/arcade/bin/arcade-launcher.sh:ro
+      - /etc/localtime:/run/host-localtime:ro
+      - /sys/devices/virtual/input:/sys/devices/virtual/input:ro
+
+  # ---- spilservere (samme macvlan som spillerne, jf. review A-02) ----
+  retro-q3-server:
+    image: ${ARCADE_REGISTRY:-ghcr.io/mikaelkandreasen}/retro-arcade-q3server:${ARCADE_VERSION:-1.8.0}
+    build:
+      context: ../../gameservers/quake3
+    pull_policy: ${PULL_POLICY:-always}   # always = hent færdigbygget image fra GHCR (bygget af GitHub Actions); build = byg lokalt fra repoet
+    container_name: retro-q3-server
+    profiles: ["quake3"]       # kræver dine egne Q3-filer: slå til med COMPOSE_PROFILES=quake3
+    restart: unless-stopped
+    mac_address: ${GAMESERVER_MAC}
+    networks:
+      retro_lan: {ipv4_address: "${GAMESERVER_IP}"}
+    environment:
+      Q3_HOSTNAME: ${Q3_HOSTNAME:-SAEM Arcade}
+      Q3_MAP: ${Q3_MAP:-q3dm17}
+    volumes:
+      - /srv/retro-arcade/games/quake3:/data:ro
+      - /opt/retro-arcade/config/gameservers/quake3/server.cfg:/config/server.cfg:ro
+      - type: tmpfs
+        target: /home/q3/.q3a
+        tmpfs: {mode: 0o1777}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 128
+    logging: {driver: json-file, options: {max-size: 5m, max-file: "3"}}
+
+  retro-oa-server:
+    image: ${ARCADE_REGISTRY:-ghcr.io/mikaelkandreasen}/retro-arcade-oaserver:${ARCADE_VERSION:-1.8.0}
+    build:
+      context: ../../gameservers/openarena
+    pull_policy: ${PULL_POLICY:-always}   # always = hent færdigbygget image fra GHCR (bygget af GitHub Actions); build = byg lokalt fra repoet
+    container_name: retro-oa-server
+    restart: unless-stopped
+    mac_address: ${OPENARENA_MAC}
+    networks:
+      retro_lan: {ipv4_address: "${OPENARENA_IP}"}
+    environment:
+      OA_HOSTNAME: ${OA_HOSTNAME:-SAEM Arcade OpenArena}
+      OA_MAP: ${OA_MAP:-oa_dm1}
+    volumes:
+      - /srv/retro-arcade/engines/openarena:/data:ro
+      - /opt/retro-arcade/config/gameservers/openarena/server.cfg:/config/server.cfg:ro
+      - type: tmpfs
+        target: /home/oa/.openarena
+        tmpfs: {mode: 0o1777}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 128
+    logging: {driver: json-file, options: {max-size: 5m, max-file: "3"}}
+
+  # ---- portal + backup (ingen Docker-socket, ingen enheder) ----
+  retro-portal:
+    image: ${ARCADE_REGISTRY:-ghcr.io/mikaelkandreasen}/retro-arcade-portal:${ARCADE_VERSION:-1.8.0}
+    build:
+      context: ../..
+      dockerfile: portal/Dockerfile
+      args:
+        GIT_SHA: ${GIT_SHA:-dev}
+    pull_policy: ${PULL_POLICY:-always}   # always = hent færdigbygget image fra GHCR (bygget af GitHub Actions); build = byg lokalt fra repoet
+    container_name: retro-portal
+    restart: unless-stopped
+    user: "${PUID:-1000}:${PGID:-1000}"     # samme ejer som spildata, så upload-skrivning virker
+    ports:
+      - "${BIND_ADDRESS:-0.0.0.0}:${HOST_PORT:-8484}:8080"
+    environment:
+      PORTAL_ADMIN_PASSWORD: ${PORTAL_ADMIN_PASSWORD:?set PORTAL_ADMIN_PASSWORD}
+      PORTAL_PLAYER_PASSWORD: ${PORTAL_PLAYER_PASSWORD:?set PORTAL_PLAYER_PASSWORD}
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET}
+      LAUNCH_ENABLED: ${LAUNCH_ENABLED:-false}
+      PROBE_ENABLED: ${PROBE_ENABLED:-false}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      CATALOG_PATH: /config/catalog.json
+      UPLOAD_MAX_BYTES: ${UPLOAD_MAX_BYTES:-8589934592}
+      RUN_DIR: /run/arcade
+    volumes:
+      - /opt/retro-arcade/config/catalog.json:/config/catalog.json:ro
+      - /srv/retro-arcade/run:/run/arcade          # only the launch inbox directories live here
+      # Spilfiler til upload på Admin-siden. Skrivebeskyttet som standard; UPLOAD_MODE=rw slår upload til.
+      # launchers/ er bevidst IKKE monteret (det er godkendelseslisten for kørsel).
+      - /srv/retro-arcade/games:/data/games:${UPLOAD_MODE:-ro}
+      - /srv/retro-arcade/engines:/data/engines:${UPLOAD_MODE:-ro}
+      - /srv/retro-arcade/installers:/data/installers:${UPLOAD_MODE:-ro}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    pids_limit: 128
+    logging: {driver: json-file, options: {max-size: 5m, max-file: "3"}}
+
+  retro-backup:
+    image: alpine:3.22
+    container_name: retro-backup
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Europe/Copenhagen}
+      BACKUP_KEEP: ${BACKUP_KEEP:-14}
+      BACKUP_HOUR: ${BACKUP_HOUR:-3}
+    entrypoint: ["/bin/sh", "/scripts/backup-loop.sh"]
+    volumes:
+      - /opt/retro-arcade/scripts/backup-loop.sh:/scripts/backup-loop.sh:ro
+      - /opt/retro-arcade/scripts/backup.sh:/scripts/backup.sh:ro
+      - /opt/retro-arcade/config:/src/opt-config:ro
+      - /srv/retro-arcade/saves:/src/saves:ro
+      - /srv/retro-arcade/launchers:/src/launchers:ro
+      - /srv/retro-arcade/players:/src/players:ro
+      - /opt/retro-arcade/backups:/backups
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    logging: {driver: json-file, options: {max-size: 5m, max-file: "3"}}
+
+  # ---- valgfri Samba ----
+  retro-smb:
+    image: ${ARCADE_REGISTRY:-ghcr.io/mikaelkandreasen}/retro-arcade-smb:${ARCADE_VERSION:-1.8.0}
+    build:
+      context: ../..
+      dockerfile: samba/Dockerfile
+    pull_policy: ${PULL_POLICY:-always}   # always = hent færdigbygget image fra GHCR (bygget af GitHub Actions); build = byg lokalt fra repoet
+    container_name: retro-smb
+    profiles: ["files"]        # valgfri Samba-deling: COMPOSE_PROFILES=files (slå fra igen, når filerne er lagt ind)
+    restart: unless-stopped
+    ports:
+      - "${BIND_ADDRESS:-0.0.0.0}:${SMB_PORT:-445}:445"
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      SMB_PASSWORD: ${SMB_PASSWORD:?set SMB_PASSWORD (min. 12 tegn)}
+      SMB_ALLOW: ${SMB_ALLOW:?set SMB_ALLOW til dit LAN-subnet, fx 192.168.1.0/24}
+      SMB_WORKGROUP: ${SMB_WORKGROUP:-WORKGROUP}
+      TZ: ${TZ:-Europe/Copenhagen}
+    volumes:
+      - /srv/retro-arcade/games:/share/games
+      - /srv/retro-arcade/engines:/share/engines
+      - /srv/retro-arcade/installers:/share/installers
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID, NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 256
+    logging: {driver: json-file, options: {max-size: 5m, max-file: "3"}}
+
+networks:
+  retro_lan:
+    name: retro_lan
+    driver: macvlan
+    driver_opts:
+      parent: ${LAN_PARENT_IFACE:-eno1}
+    ipam:
+      config:
+        - subnet: ${LAN_SUBNET}
+          gateway: ${LAN_GATEWAY}
+          ip_range: ${LAN_IP_RANGE}

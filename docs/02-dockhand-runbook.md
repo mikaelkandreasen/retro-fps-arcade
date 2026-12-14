@@ -27,26 +27,32 @@ Containeren `retro-hostprep` kører, skriver en rapport og stopper (status "Exit
 - **Værdier til variablerne:** `LAN_PARENT_IFACE`, `LAN_SUBNET`, `LAN_GATEWAY`, `RENDER_GID`, RAM og om `.240-.242` ser ledige ud.
 - Linjer med `ADVARSEL` skal læses og løses, før du går videre. Mangler `/dev/uinput`, så er modulet ikke indlæst; kør containeren igen eller indlæs det på værten.
 
-Når rapporten er ren og stackene i trin 4 kører, kan du **slette stacken `retro-hostprep`**: den har brede rettigheder (se sikkerhedsreview A-8) og behøves kun ved første opsætning og efter vært-ændringer.
+Når rapporten er ren og stakken i trin 4 kører, kan du **slette stacken `retro-hostprep`**: den har brede rettigheder (se sikkerhedsreview A-8) og behøves kun ved første opsætning og efter vært-ændringer.
 
 ## 3. Katalog
 
 Første gang skriver `retro-hostprep` `/opt/retro-arcade/config/catalog.json` med IP'erne fra variablerne `PLAYER1_IP`, `PLAYER2_IP` og `GAMESERVER_IP`, så du normalt ikke skal redigere noget. Skal du senere ændre kataloget (nye spil, andre IP'er), så ændr `portal/config/catalog.json` i repoet og pak den nye standard ud ved at slette `/opt/retro-arcade/config/catalog.json` og køre hostprep igen. Hostprep gemmer altid den nyeste standard som `catalog.default.json` ved siden af, og din egen fil overskrives aldrig.
 
-## 4. Stacks i Dockhand
+## 4. Stakken `retro-arcade`
 
-Alle fire stacks bruges som Git-stacks med din GitHub-forbindelse. Indtast variabler fra `.env.example`. *Menunavne i Dockhand kan afvige; principperne er de samme.*
+Der er kun **to** stakke: `retro-hostprep` (engangs, trin 2) og `retro-arcade` (alt andet). Opret `retro-arcade` som Git-stack med compose-sti `stacks/arcade/compose.yaml` og indsæt variabler fra `.env.example`.
 
-| Rækkefølge | Stack | Fil | Bemærkning |
-|---|---|---|---|
-| 0 | `retro-hostprep` | `stacks/hostprep/compose.yaml` | Engangs. Se trin 2. |
-| 1 | `retro-players` | `stacks/players/compose.yaml` | Starter **kun player 1** (player 2 ligger bag profilen `player2` indtil Gate G1). Opretter netværket `retro_lan`. Starter ikke, hvis `/dev/uinput` mangler. |
-| 2 | `retro-gameservers` | `stacks/gameservers/compose.yaml` | Kræver `retro_lan`. Vælg spil med `COMPOSE_PROFILES=openarena` og/eller `quake3` (Q3 kræver `pak0.pk3`) |
-| 3 | `retro-portal` | `stacks/portal/compose.yaml` | Kræver `PORTAL_ADMIN_PASSWORD`, `PORTAL_PLAYER_PASSWORD`, `SESSION_SECRET` |
+Stakken indeholder spillere, spilservere, portal og backup (og den valgfri Samba). Hvad der kører styres af `COMPOSE_PROFILES` (kommasepareret):
 
-**Valgfri femte stack, `retro-files`** (`stacks/files/compose.yaml`): Samba-deling til spilfiler (`SMB_PASSWORD`, `SMB_ALLOW`). Upload via Admin-siden slås til med `UPLOAD_MODE=rw` på `retro-portal`. Se `docs/05-spilfiler.md`.
+| Profil | Hvad den slår til |
+|---|---|
+| *(tom)* | spiller 1, OpenArena-server, portal, backup |
+| `player2` | spiller 2 (efter Gate G1) |
+| `quake3` | Quake III-server (kræver `pak0.pk3`) |
+| `files` | Samba-deling til spilfiler (`SMB_PASSWORD`, `SMB_ALLOW`); slå fra igen, når filerne er lagt ind |
 
-Generér hemmeligheder: `openssl rand -hex 32` (SESSION_SECRET) og to forskellige adgangskoder på mindst 12 tegn. Portalen afviser at starte med svage værdier. Har du ikke `openssl` ved hånden, så brug en password-manager til tilfældige strenge på mindst 32 tegn.
+Portalen kræver `PORTAL_ADMIN_PASSWORD`, `PORTAL_PLAYER_PASSWORD` og `SESSION_SECRET`. Upload via Admin-siden slås til med `UPLOAD_MODE=rw`. Se `docs/05-spilfiler.md`.
+
+**Hvis du tidligere har deployet de gamle stakke** (`retro-players`, `retro-gameservers`, `retro-portal`, `retro-files`): slet dem i Dockhand først, og slet derefter netværket `retro_lan` (Dockhand → Networks), ellers klager den nye stak over, at netværket allerede findes. Dine data på `/srv` og `/opt` påvirkes ikke.
+
+Generér hemmeligheder: `openssl rand -hex 32` (SESSION_SECRET) og to forskellige adgangskoder på mindst 12 tegn. Portalen afviser at starte med svage værdier.
+
+Et redeploy af stakken kan genstarte spillernes sessioner. Skift derfor ikke indstillinger midt i et spil.
 
 ## 5. Første login og Gate G1
 
@@ -57,18 +63,18 @@ Generér hemmeligheder: `openssl rand -hex 32` (SESSION_SECRET) og to forskellig
 
 ## 6. Player 2 og Gate G2
 
-Sæt `COMPOSE_PROFILES=player2` i stackens miljøvariabler og redeploy (hvis Dockhand ikke læser profiler, fjern linjen `profiles: ["player2"]` i compose-filen). Test to desktops uden spil i 15 min: ≥ 2 GB ledig RAM og ingen swap-aktivitet. **Fejler det: stop** (D-02, ADR-02).
+Sæt `COMPOSE_PROFILES=player2` i stakken `retro-arcade` og redeploy (hvis Dockhand ikke læser profiler, fjern linjen `profiles: ["player2"]` i compose-filen). Test to desktops uden spil i 15 min: ≥ 2 GB ledig RAM og ingen swap-aktivitet. **Fejler det: stop** (D-02, ADR-02).
 Valgfrit: statusprobe via host-shim. Sæt `COMPOSE_PROFILES=shim` i stacken `retro-hostprep` (og `SHIM_IP`, `LAN_PARENT_IFACE`) og deploy den igen: containeren `retro-shim` holder et macvlan-interface oppe på værten, så portalen kan se spillernes status. Sæt derefter `PROBE_ENABLED=true` på portal-stacken. (Shimmen forsvinder, når containeren stoppes.)
 
 ## 7. Første spil: OpenArena (gratis), derefter Quake III
 
 **OpenArena** (ingen originalfiler; hostprep har hentet og pakket det ud i `engines/openarena`):
-1. Sæt `COMPOSE_PROFILES=openarena` i stacken `retro-gameservers` og deploy den. Tjek logfilen: serveren starter på `OPENARENA_IP:27960`.
+1. OpenArena-serveren kører allerede i `retro-arcade`. Tjek dens logfil: serveren starter på `OPENARENA_IP:27960`.
 2. Autostart launcheren i hver spillers SHUI-session: kommando `/arcade/bin/arcade-launcher.sh`. *Hvor autostart sættes i Steam Headless v2's SHUI er ikke verificeret; i v1 hed det "Session and Startup". Test, at `/srv/retro-arcade/run/player-1/launcher.log` får linjen "launcher up".*
-3. Sæt `test_status` til `installed` for `openarena` i `catalog.json`, og sæt `LAUNCH_ENABLED=true` i portal-stacken (redeploy).
+3. Sæt `test_status` til `installed` for `openarena` i `catalog.json`, og sæt `LAUNCH_ENABLED=true` i stakken (redeploy).
 4. Start OpenArena fra portalen på begge spillere og forbind til `OPENARENA_IP:27960` (Gate G3/G4).
 
-**Quake III** (kræver dine egne filer, se `docs/05-spilfiler.md`): læg `pak0.pk3` i `/srv/retro-arcade/games/quake3/baseq3/` og en Linux-klient i `/srv/retro-arcade/engines/ioquake3/`, tilpas `launchers/quake3.sh`, sæt `COMPOSE_PROFILES=openarena,quake3` på `retro-gameservers` og `test_status` til `installed`.
+**Quake III** (kræver dine egne filer, se `docs/05-spilfiler.md`): læg `pak0.pk3` i `/srv/retro-arcade/games/quake3/baseq3/` og en Linux-klient i `/srv/retro-arcade/engines/ioquake3/`, tilpas `launchers/quake3.sh`, sæt `COMPOSE_PROFILES=quake3` på `retro-arcade` og `test_status` til `installed`.
 
 ## 8. Nye spil
 
@@ -98,7 +104,7 @@ Valgfrit: statusprobe via host-shim. Sæt `COMPOSE_PROFILES=shim` i stacken `ret
 | `portal` stopper med CONFIG ERROR | Svag/manglende hemmelighed (se containerlog) |
 | Player-container starter ikke | `/dev/uinput`/`uhid` mangler, forkert `RENDER_GID`, eller `writable-cgroups` ikke understøttet af Docker-versionen |
 | Intet udgående til hosten fra spiller | Normalt for macvlan, brug `retro-shim` |
-| `retro-players` fejler med "no such file /dev/uinput" | Kør `retro-hostprep` igen eller indlæs modulerne på værten |
-| Upload viser "Upload er slået fra" | `UPLOAD_MODE` er ikke `rw` på `retro-portal`, eller `PUID`/`PGID` passer ikke til mappernes ejer |
+| `retro-arcade` fejler med "no such file /dev/uinput" | Kør `retro-hostprep` igen eller indlæs modulerne på værten |
+| Upload viser "Upload er slået fra" | `UPLOAD_MODE` er ikke `rw` på `retro-arcade`, eller `PUID`/`PGID` passer ikke til mappernes ejer |
 | Samba-containeren stopper med fejl | Se loggen: manglende `SMB_PASSWORD`/`SMB_ALLOW`, eller port 445 er optaget (sæt `SMB_PORT`) |
 | Docker opretter en *mappe* i stedet for `arcade-launcher.sh` | `retro-hostprep` er ikke kørt endnu; slet mappen og kør hostprep |

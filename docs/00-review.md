@@ -31,7 +31,7 @@ Spec'en beskriver en dedikeret, headless NUC14 med 8 GB RAM og Ubuntu 24.04, der
 
 ### A-02 Spilserver og macvlan-spillere kan ikke tale sammen
 Macvlan-containere kan ikke kommunikere med deres egen Docker-host (spec'en nævner det selv i §3.5). Men tabellen placerer "Multiplayer-server" på en "intern Docker/LAN-adresse". En server, der er publiceret på hostens IP (bridge + `ports:`), er derfor **uopnåelig** for begge spillere.
-**Rettelse:** Spilserveren får sin egen macvlan-IP (`.242`) i samme netværk som spillerne (`stacks/gameservers/compose.yaml`). Hvis host eller bridge-containere skal kunne nå spillerne (portalens statusprobe, Uptime Kuma), installeres den valgfri host-shim (`host/macvlan-shim.sh`).
+**Rettelse:** Spilserveren får sin egen macvlan-IP (`.242`) i samme netværk som spillerne (`stacks/arcade/compose.yaml`). Hvis host eller bridge-containere skal kunne nå spillerne (portalens statusprobe, Uptime Kuma), installeres den valgfri host-shim (`host/macvlan-shim.sh`).
 
 ### S-01 Portalen skal starte spil uden at kunne starte noget
 §7.1 og Fase 9 forbyder Docker socket og generel host-administration, men §6.2 kræver "Start og stop spil". Det kan ikke begge være sandt uden en kontrolkanal.

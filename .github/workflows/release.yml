@@ -24,7 +24,7 @@ jobs:
       - name: Compose-filer
         run: |
           printf 'PUID=1000\nPGID=1000\nLAN_PARENT_IFACE=eth0\nLAN_SUBNET=192.168.1.0/24\nLAN_GATEWAY=192.168.1.1\nRENDER_GID=105\nPLAYER1_IP=192.168.1.240\nPLAYER2_IP=192.168.1.241\nGAMESERVER_IP=192.168.1.242\nOPENARENA_IP=192.168.1.244\nPLAYER1_MAC=02:42:c0:a8:01:f0\nPLAYER2_MAC=02:42:c0:a8:01:f1\nGAMESERVER_MAC=02:42:c0:a8:01:f2\nOPENARENA_MAC=02:42:c0:a8:01:f4\nSMB_ALLOW=192.168.1.0/24\nSMB_PASSWORD=ci-check-password-long\nPORTAL_ADMIN_PASSWORD=ci-check-admin-password\nPORTAL_PLAYER_PASSWORD=ci-check-player-password\nSESSION_SECRET=ci-check-secret-ci-check-secret-ci\nHOST_PORT=8443\n' > /tmp/ci.env
-          for s in hostprep players gameservers portal files; do (cd stacks/$s && docker compose --env-file /tmp/ci.env config -q); done
+          for s in hostprep arcade; do (cd stacks/$s && docker compose --env-file /tmp/ci.env config -q); done
   images:
     needs: check
     runs-on: ubuntu-latest

@@ -11,7 +11,7 @@ Der er tre veje. Brug den, der passer dig:
 
 1. **OpenArena:** hentes og pakkes ud automatisk af `retro-hostprep` (kontrolleres med MD5).
 2. **Upload i browseren (Admin-siden):** Admin → *Spilfiler*. Vælg område (`games`, `engines`, `installers`), opret mapper, vælg filer (flere ad gangen, med statuslinje), og pak `.zip`-filer ud på serveren. Funktionen er **slået fra som standard**: sæt `UPLOAD_MODE=rw` på stacken `retro-portal` og redeploy. Filer må højst være 8 GB hver (`UPLOAD_MAX_BYTES`), og der skal være mindst 2 GB ledig plads bagefter. Browseren sender store filer i ét stræk, så brug kabel og lad fanen stå åben.
-3. **Samba-deling (Windows/macOS/Linux):** stack `retro-files` (valgfri). Variabler: `SMB_PASSWORD` (mindst 12 tegn), `SMB_ALLOW` (dit LAN, fx `192.168.1.0/24`), evt. `SMB_PORT`. Forbind til `\\<NUC-IP>\arcade` (Windows) eller `smb://<NUC-IP>/arcade` (macOS) som bruger `arcade`. Du ser mapperne `games`, `engines`, `installers`. Det er det mest praktiske til store filer og hele spilmapper. Stop eller slet stacken, når du er færdig.
+3. **Samba-deling (Windows/macOS/Linux):** profilen `files` i stakken `retro-arcade` (valgfri; `COMPOSE_PROFILES=files`). Variabler: `SMB_PASSWORD` (mindst 12 tegn), `SMB_ALLOW` (dit LAN, fx `192.168.1.0/24`), evt. `SMB_PORT`. Forbind til `\\<NUC-IP>\arcade` (Windows) eller `smb://<NUC-IP>/arcade` (macOS) som bruger `arcade`. Du ser mapperne `games`, `engines`, `installers`. Det er det mest praktiske til store filer og hele spilmapper. Stop eller slet stacken, når du er færdig.
 
 Hverken upload eller Samba kan nå `launchers/` (godkendelseslisten for hvad der må køres).
 

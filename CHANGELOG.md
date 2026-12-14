@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.0 (2026-12-14)
+- **Kun to stakke:** `retro-hostprep` (engangs) og den nye `retro-arcade` (`stacks/arcade/compose.yaml`), som samler spillere, spilservere, portal, backup og den valgfri Samba. Én variabelblok, ingen rækkefølge at huske.
+- Profiler (`COMPOSE_PROFILES`): `player2`, `quake3`, `files`. OpenArena-serveren kører nu altid (gratis spil); før krævede den profilen `openarena`.
+- De gamle stakke `players`, `gameservers`, `portal` og `files` er fjernet. Har du deployet dem, så slet dem og netværket `retro_lan` i Dockhand før du deployer `retro-arcade`.
+- Prisen: et redeploy kan genstarte spillernes sessioner, og en fejl i spillerne kan forhindre portalen i at starte (portalen har dog ingen afhængighed af dem).
+
 ## 1.7.3 (2026-12-14)
 - Spillercontainerne fik fejlen `runuser: cannot open session: Permission denied` ved start. Rettelser i `stacks/players/compose.yaml`: `apparmor=unconfined` (systemd i container kan ikke køre under Docker's standard-AppArmor-profil), `SYS_RESOURCE` (PAM-grænser) og `/dev/input` som tmpfs med `dev` (som i Steam Headless' egen skabelon; uden `dev` kan virtuelle inputenheder ikke oprettes).
 - Årsagen til selve fejlen er ikke bekræftet; rettelserne er min bedste vurdering ud fra forskellen mellem vores opsætning og den officielle skabelon.
