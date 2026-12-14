@@ -3,7 +3,7 @@ name: retro-portal
 
 services:
   retro-portal:
-    image: ${ARCADE_REGISTRY:-ghcr.io/mikaelkandreasen}/retro-arcade-portal:${ARCADE_VERSION:-1.7.1}
+    image: ${ARCADE_REGISTRY:-ghcr.io/mikaelkandreasen}/retro-arcade-portal:${ARCADE_VERSION:-1.7.2}
     build:
       context: ../..
       dockerfile: portal/Dockerfile

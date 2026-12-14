@@ -6,7 +6,7 @@
 name: retro-hostprep
 
 x-hostprep: &hostprep
-  image: ${ARCADE_REGISTRY:-ghcr.io/mikaelkandreasen}/retro-arcade-hostprep:${ARCADE_VERSION:-1.7.1}
+  image: ${ARCADE_REGISTRY:-ghcr.io/mikaelkandreasen}/retro-arcade-hostprep:${ARCADE_VERSION:-1.7.2}
   build:
     context: ../..
     dockerfile: hostprep/Dockerfile
@@ -32,6 +32,13 @@ services:
       URBANTERROR_DOWNLOAD: ${URBANTERROR_DOWNLOAD:-1}  # 0 = hent ikke Urban Terror (1,5 GB)
       FREEDOOM_DOWNLOAD: ${FREEDOOM_DOWNLOAD:-1}      # 0 = hent ikke Freedoom (24 MB)
       KEEP_ZIPS: ${KEEP_ZIPS:-0}                      # 1 = behold zip-filerne i installers/
+      XONOTIC_URLS: ${XONOTIC_URLS:-}
+      XONOTIC_SHA512: ${XONOTIC_SHA512:-}
+      URBANTERROR_URLS: ${URBANTERROR_URLS:-}
+      URBANTERROR_MD5: ${URBANTERROR_MD5:-}
+      URBANTERROR_SHA256: ${URBANTERROR_SHA256:-}
+      FREEDOOM_URLS: ${FREEDOOM_URLS:-}
+      FREEDOOM_SIZE: ${FREEDOOM_SIZE:-}
     volumes:
       - /srv/retro-arcade:/srv/retro-arcade
       - /opt/retro-arcade:/opt/retro-arcade

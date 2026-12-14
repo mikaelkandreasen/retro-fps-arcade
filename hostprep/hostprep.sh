@@ -114,13 +114,15 @@ fetch_free() {
   rm -rf "$tmp"
   [ "${KEEP_ZIPS:-0}" = "1" ] || rm -f "$zip"      # spar plads: zip'en er ikke længere nødvendig
 }
+# Urban Terror: MD5 stammer fra SlackBuilds og passede ved første rigtige hentning; SHA-256 er det, vi målte ved den hentning
+# (Npackds SHA-256 passede ikke). Ingen af dem er fra udgiveren selv.
 XON_VER="0.8.6"
 fetch_free "Xonotic" "${XONOTIC_DOWNLOAD:-1}" "$SRV/engines/xonotic" "data" "xonotic-$XON_VER.zip" \
   "${XONOTIC_URLS:-https://dl.xonotic.org/xonotic-$XON_VER.zip https://download.evil-ant-colony.org/xonotic/xonotic-$XON_VER.zip https://dl.illwieckz.net/share/xonotic/release/xonotic-$XON_VER.zip}" \
   "sha512=${XONOTIC_SHA512:-cb39879e96f19abb2877588c2d50c5d3e64dd68153bec3dd1bebedf4d765e506afa419c28381d7005aed664cb1a042571c132b5b319e4308cab67745d996c2a6}" "1,2 GB"
 fetch_free "Urban Terror" "${URBANTERROR_DOWNLOAD:-1}" "$SRV/engines/urbanterror" "q3ut4" "UrbanTerror434_full.zip" \
   "${URBANTERROR_URLS:-http://cdn.urbanterror.info/urt/43/releases/zips/UrbanTerror434_full.zip}" \
-  "md5=${URBANTERROR_MD5:-9bf7f0092161391697d24f6b004a6c6b};sha256=${URBANTERROR_SHA256:-455687948057c918c0032d094c5a017d34b57451b813a6a77f9228afd1e428b0}" "1,5 GB"
+  "md5=${URBANTERROR_MD5:-9bf7f0092161391697d24f6b004a6c6b};sha256=${URBANTERROR_SHA256:-716669cc6c525663b791852e51ff9c94d96f382be39279dab6084dddacb5a4e7}" "1,5 GB"
 fetch_free "Freedoom" "${FREEDOOM_DOWNLOAD:-1}" "$SRV/games/freedoom" "freedoom2.wad" "freedoom-0.13.0.zip" \
   "${FREEDOOM_URLS:-https://github.com/freedoom/freedoom/releases/download/v0.13.0/freedoom-0.13.0.zip}" \
   "size=${FREEDOOM_SIZE:-24143781}" "24 MB"

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.2 (2026-12-14)
+- Rettet: Urban Terror blev afvist i den første rigtige kørsel, fordi den SHA-256, jeg havde fra en tredjepartskilde, ikke passede, mens MD5 passede. SHA-256 er nu den værdi, der blev målt ved den hentning. Kontrollen er derfor MD5 fra SlackBuilds plus den målte SHA-256; ingen af dem er fra udgiveren.
+- Hostprep-stakken sender nu også `*_URLS`, `*_MD5`, `*_SHA256`, `*_SHA512` og `FREEDOOM_SIZE` videre, så en kontrolsum kan rettes i Dockhand uden ny version.
+
 ## 1.7.1 (2026-12-14)
 - Images bygges nu af **GitHub Actions** og lægges i GHCR, som for Photobooth: `.github/workflows/release.yml` tjekker syntaks/katalog/compose og bygger portal, hostprep, smb, q3server og oaserver ved hvert push til `main`.
 - Stakkene henter `ghcr.io/mikaelkandreasen/retro-arcade-<navn>:<version>` (`pull_policy: always`). `ARCADE_REGISTRY` ændrer ejeren, og `PULL_POLICY=build` bygger lokalt som nødløsning.
