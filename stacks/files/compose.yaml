@@ -6,11 +6,11 @@ name: retro-files
 
 services:
   retro-smb:
-    image: retro-arcade-smb:${ARCADE_VERSION:-1.7.0}
+    image: ${ARCADE_REGISTRY:-ghcr.io/mikaelkandreasen}/retro-arcade-smb:${ARCADE_VERSION:-1.7.1}
     build:
       context: ../..
       dockerfile: samba/Dockerfile
-    pull_policy: build
+    pull_policy: ${PULL_POLICY:-always}   # always = hent færdigbygget image fra GHCR (bygget af GitHub Actions); build = byg lokalt fra repoet
     container_name: retro-smb
     restart: unless-stopped
     ports:

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.1 (2026-12-14)
+- Images bygges nu af **GitHub Actions** og lægges i GHCR, som for Photobooth: `.github/workflows/release.yml` tjekker syntaks/katalog/compose og bygger portal, hostprep, smb, q3server og oaserver ved hvert push til `main`.
+- Stakkene henter `ghcr.io/mikaelkandreasen/retro-arcade-<navn>:<version>` (`pull_policy: always`). `ARCADE_REGISTRY` ændrer ejeren, og `PULL_POLICY=build` bygger lokalt som nødløsning.
+- Workflowen er ikke kørt endnu: den kører første gang, når du pusher til GitHub.
+
 ## 1.7.0 (2026-12-14)
 - Tre nye gratis spil i kataloget, hentet og kontrolleret automatisk af retro-hostprep: **Xonotic 0.8.6** (SHA-512), **Urban Terror 4.3.4** (MD5 + SHA-256) og **Freedoom 0.13.0** (filstørrelse). Zip-filerne slettes efter udpakning (`KEEP_ZIPS=1` beholder dem). Hver kan slås fra med `XONOTIC_DOWNLOAD=0` osv.
 - Nye launchere: `xonotic.sh`, `urbanterror.sh`, `freedoom.sh`. Freedoom kræver desuden en Doom-motor (GZDoom m.fl.), som ikke hentes automatisk.

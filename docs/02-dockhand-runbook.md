@@ -13,7 +13,7 @@ Gælder version 1.5.0. Alt sker i GitHub Desktop, Dockhand og browser. **Ingen S
 1. Opret et nyt repository `RetroFPSArcade` (privat) i GitHub Desktop og lad det oprette mappen lokalt.
 2. Pak zip'en ud **oven i** den lokale repo-mappe.
 3. Commit (`Release 1.3.0`) og **Push origin**.
-4. Dockhand bygger imagene direkte fra repoet (Git stack, `pull_policy: build`), præcis som for Photobooth. Der bruges hverken GHCR, Actions eller registry-token. Repoet skal være tilgængeligt for Dockhand (samme Git-forbindelse som Photobooth).
+4. **Imagene bygges af GitHub Actions** (`.github/workflows/release.yml`, som for Photobooth) og lægges i GHCR som `ghcr.io/mikaelkandreasen/retro-arcade-<navn>` (portal, hostprep, smb, q3server, oaserver). Dockhand henter dem (`pull_policy: always`). Første gang: efter push til `main` skal workflowen under fanen *Actions* på GitHub blive grøn, før du deployer. Pakkerne er private som standard: gør dem offentlige under GitHub → Packages → *Package settings*, eller giv Dockhand en GHCR-login (token med `read:packages`). Hører repoet til en anden GitHub-bruger end `mikaelkandreasen`, så sæt `ARCADE_REGISTRY` i Dockhand. Nødløsning uden registry: sæt `PULL_POLICY=build`, så bygger Dockhand lokalt fra repoet.
 
 ## 2. Host-forberedelse i Dockhand (erstatter Fase 0 og bootstrap)
 
@@ -82,7 +82,7 @@ Valgfrit: statusprobe via host-shim. Sæt `COMPOSE_PROFILES=shim` i stacken `ret
 
 ## 10. Opdateringer og tilbagerulning
 
-- Ny version: opdatér `VERSION`, push til `main`, sæt `ARCADE_VERSION` i Dockhand og redeploy (Dockhand bygger fra repoet).
+- Ny version: opdatér `VERSION`, push til `main`, vent på at GitHub Actions er grøn, sæt `ARCADE_VERSION` i Dockhand og redeploy (Dockhand henter de nye images fra GHCR).
 - Tilbagerulning: sæt `ARCADE_VERSION` til forrige tag. Data ligger i `/srv` og `/opt`, ikke i containerne.
 - Steam Headless: skift først `STEAM_HEADLESS_TAG` efter test på player 1. Pin til en digest, når den virker.
 

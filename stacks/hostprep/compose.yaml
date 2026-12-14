@@ -6,11 +6,11 @@
 name: retro-hostprep
 
 x-hostprep: &hostprep
-  image: retro-arcade-hostprep:${ARCADE_VERSION:-1.7.0}
+  image: ${ARCADE_REGISTRY:-ghcr.io/mikaelkandreasen}/retro-arcade-hostprep:${ARCADE_VERSION:-1.7.1}
   build:
     context: ../..
     dockerfile: hostprep/Dockerfile
-  pull_policy: build          # bygges fra repoet, ingen registry
+  pull_policy: ${PULL_POLICY:-always}   # always = hent færdigbygget image fra GHCR (bygget af GitHub Actions); build = byg lokalt fra repoet
   network_mode: host
   logging: {driver: json-file, options: {max-size: 2m, max-file: "2"}}
 

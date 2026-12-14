@@ -70,4 +70,4 @@ Kontrast mindst AA på de brugte kombinationer (guld kun på navy, mørk guld p�
 | Sprog | `/i18n/en.json` + `da.json`, `data-i18n`, valg i `localStorage`, standard EN (`DEFAULT_LANG`) | Indlejret ordbog i `app.js`, standard DA (`DEFAULT_LANG`), samme sprogvælger. Beslutning D-06: flyt til `/i18n/*.json`, hvis fil-konventionen skal være ens |
 | Version | Footer `Photobooth vX`, `/api/version`, `CHANGELOG.md` vises under Om | Footer `Retro FPS Arcade vX`, `/api/version` (version + git-sha); CHANGELOG ligger i imaget |
 | Drift | `/healthz`, health-side, audit-log, nattelig backup 07:50 til Jottacloud | `/healthz`, Servere-side; backup via `retro-backup` (lokalt, rotation). Jottacloud/rclone kan kobles på som i Photobooth (D-07) |
-| Deploy | Dockhand **Git stack**, image bygges fra repo (`pull_policy: build`) | Samme: tre Git-stacks, image bygges fra repo, ingen GHCR/registry-login |
+| Deploy | Dockhand **Git stack**, image bygget af GitHub Actions til GHCR | Samme: Git-stacks, images bygget af Actions (`release.yml`) og hentet fra GHCR |

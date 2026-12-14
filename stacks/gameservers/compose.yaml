@@ -5,10 +5,10 @@ name: retro-gameservers
 
 services:
   retro-q3-server:
-    image: retro-arcade-q3server:${ARCADE_VERSION:-1.7.0}
+    image: ${ARCADE_REGISTRY:-ghcr.io/mikaelkandreasen}/retro-arcade-q3server:${ARCADE_VERSION:-1.7.1}
     build:
       context: ../../gameservers/quake3
-    pull_policy: build        # bygges altid fra repoet - ingen registry-login
+    pull_policy: ${PULL_POLICY:-always}   # always = hent færdigbygget image fra GHCR (bygget af GitHub Actions); build = byg lokalt fra repoet
     container_name: retro-q3-server
     profiles: ["quake3"]       # kræver dine egne Q3-filer: slå til med COMPOSE_PROFILES=quake3
     restart: unless-stopped
@@ -32,10 +32,10 @@ services:
     logging: {driver: json-file, options: {max-size: 5m, max-file: "3"}}
 
   retro-oa-server:
-    image: retro-arcade-oaserver:${ARCADE_VERSION:-1.7.0}
+    image: ${ARCADE_REGISTRY:-ghcr.io/mikaelkandreasen}/retro-arcade-oaserver:${ARCADE_VERSION:-1.7.1}
     build:
       context: ../../gameservers/openarena
-    pull_policy: build
+    pull_policy: ${PULL_POLICY:-always}   # always = hent færdigbygget image fra GHCR (bygget af GitHub Actions); build = byg lokalt fra repoet
     container_name: retro-oa-server
     profiles: ["openarena"]     # gratis spil, ingen originalfiler: COMPOSE_PROFILES=openarena
     restart: unless-stopped

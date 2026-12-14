@@ -92,7 +92,7 @@ Forudsætninger: kablet Ethernet, Docker rootful, switch og router tillader fler
 
 - **REQ-OPS-01** Tre stacks, absolutte værtstier, miljøvariabler i Dockhand, ingen hemmeligheder i Git.
 - **REQ-OPS-04** Hele installationen kan gennemføres fra GitHub og Dockhand uden SSH (stack `retro-hostprep`); de manuelle scripts er reserve.
-- **REQ-OPS-02** Images bygges af Dockhand fra repoet (Git stack, `pull_policy: build`, som Photobooth) og tagges med `ARCADE_VERSION`; ingen registry kræves. Steam Headless pinnes til tag/digest efter første vellykkede test.
+- **REQ-OPS-02** Images bygges af GitHub Actions og lægges i GHCR (som Photobooth); Dockhand henter dem (`pull_policy: always`) og de tagges med `ARCADE_VERSION`. `PULL_POLICY=build` bygger lokalt som nødløsning. Steam Headless pinnes til tag/digest efter første vellykkede test.
 - **REQ-OPS-03** Versionsnummer i `VERSION`, i hver leveret zip og i Admin. Ændringer logges i `CHANGELOG.md`.
 - **REQ-OPS-04** Automatisk opstart efter genstart: `restart: unless-stopped`, Docker aktiveret ved boot, rækkefølge players → gameservers → portal.
 - **REQ-OPS-05** Backup: dagligt, 14 arkiver, **RPO 24 t, RTO 4 t**; omfatter compose/konfiguration, katalog, launchers, savegames og spillerprofiler (uden caches). Original-installationer og ISO sikres separat. Arkiver kopieres uden for maskinen.
