@@ -21,7 +21,7 @@ say "== retro-hostprep v$(cat "$SEED/VERSION" 2>/dev/null || echo '?') =="
 say "[1/5] mapper (ejer ${PUID}:${PGID} for data)"
 mkdir -p "$OPT"/{config/gameservers/quake3,config/gameservers/openarena,portal,scripts,monitoring,backups} \
          "$SRV"/{games,iso,installers,engines,saves,screenshots,logs,launchers,players,run} || { say "FEJL: kan ikke oprette mapper (er /srv og /opt monteret?)"; exit 1; }
-mkdir -p "$SRV/engines/ioquake3" "$SRV/engines/openarena" "$SRV/engines/xonotic" "$SRV/engines/urbanterror" "$SRV/games/freedoom"
+mkdir -p "$SRV/engines/ioquake3" "$SRV/engines/openarena" "$SRV/engines/xonotic" "$SRV/engines/urbanterror" "$SRV/games/freedoom" "$SRV/games/fotg/knossos" "$SRV/games/fotg/library"
 for g in unreal-tournament unreal-tournament-2004 quake2 quake3 counter-strike-15 rtcw contract-jack rune half-life medal-of-honor call-of-duty-2 et-legacy serious-sam; do
   mkdir -p "$SRV/games/$g"
 done

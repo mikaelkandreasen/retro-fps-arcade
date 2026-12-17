@@ -12,7 +12,7 @@
       'login.wait': 'For mange forsøg. Vent et par minutter.',
       'games.eyebrow': 'Spilbibliotek', 'games.title': 'Spil', 'games.lead': 'Vælg et spil og en spiller. Spillet starter i spillerens browsersession.',
       'games.search': 'Søg i spil', 'games.all': 'Alle', 'games.fav': 'Favoritter', 'games.none': 'Ingen spil matcher.',
-      'cat.arena': 'Arena', 'cat.classic': 'Klassikere', 'cat.tactical': 'Taktisk', 'cat.action': 'Action',
+      'cat.arena': 'Arena', 'cat.classic': 'Klassikere', 'cat.tactical': 'Taktisk', 'cat.action': 'Action', 'cat.space': 'Rumkamp',
       'status.planned': 'Planlagt', 'status.installed': 'Installeret', 'status.tested': 'Testet', 'status.failed': 'Fejlet',
       'mp.none': 'Singleplayer', 'mp.planned': 'Multiplayer planlagt', 'mp.lan': 'LAN multiplayer', 'mp.tested': 'Multiplayer testet',
       'start': 'Start', 'start.unavailable': 'Kan ikke startes endnu', 'start.disabled': 'Start fra portalen er slået fra',
@@ -45,7 +45,7 @@
       'login.wait': 'Too many attempts. Wait a few minutes.',
       'games.eyebrow': 'Game library', 'games.title': 'Games', 'games.lead': 'Pick a game and a player. The game starts in that player\'s browser session.',
       'games.search': 'Search games', 'games.all': 'All', 'games.fav': 'Favorites', 'games.none': 'No games match.',
-      'cat.arena': 'Arena', 'cat.classic': 'Classics', 'cat.tactical': 'Tactical', 'cat.action': 'Action',
+      'cat.arena': 'Arena', 'cat.classic': 'Classics', 'cat.tactical': 'Tactical', 'cat.action': 'Action', 'cat.space': 'Space combat',
       'status.planned': 'Planned', 'status.installed': 'Installed', 'status.tested': 'Tested', 'status.failed': 'Failed',
       'mp.none': 'Single player', 'mp.planned': 'Multiplayer planned', 'mp.lan': 'LAN multiplayer', 'mp.tested': 'Multiplayer tested',
       'start': 'Start', 'start.unavailable': 'Not launchable yet', 'start.disabled': 'Launching from the portal is switched off',
@@ -108,7 +108,7 @@
     const n = $('#toast'); n.textContent = msg; n.hidden = false; n.classList.toggle('toast--err', !!isErr);
     clearTimeout(toastTimer); toastTimer = setTimeout(() => { n.hidden = true; }, 3500);
   };
-  const ICON = { arena: 'maal', classic: 'ur', tactical: 'sikkerhed', action: 'risiko' };
+  const ICON = { arena: 'maal', classic: 'ur', tactical: 'sikkerhed', action: 'risiko', space: 'maal' };
   const icon = (name) => el('img', { src: `/assets/icons/ikon_${name}.svg`, alt: '', width: 48, height: 48 });
   const PLAY_SVG = () => {
     const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');

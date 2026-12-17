@@ -60,3 +60,15 @@ Retro-hostprep henter og kontrollerer disse, så du ikke skal finde noget frem. 
 
 Slå en hentning fra med `XONOTIC_DOWNLOAD=0`, `URBANTERROR_DOWNLOAD=0` eller `FREEDOOM_DOWNLOAD=0` i hostprep-stakken.
 Hvis en kontrol fejler, bruges filen ikke, og hostprep skriver en advarsel i loggen.
+
+## Fate of the Galaxy (fra v1.9.0): gratis, men hentes i to trin
+
+Fate of the Galaxy 2.0.4 er et gratis fanspil til FreeSpace Open: rumkamp i den originale Star Wars-trilogi, ikke en FPS. FreeSpace 2 kræves ikke (ifølge ModDB-siden). Hostprep henter det **ikke**, fordi ModDB kun har downloadsider uden faste fil-adresser og kontrolsummer, som jeg kunne bruge.
+
+1. På ModDB (linket under Download på fateofthegalaxy.net) henter du `FOTG_Linux_2.zip` (78,66 MB, MD5 `6f3270145a39d79a2b227dd88428dabe`). Zippen indeholder kun starteren Knossos.
+2. I portalens *Filer*: upload zippen og pak den ud i `games/fotg/knossos`.
+3. Åbn spillerens session. Knossos kræver en .NET 6-runtime (`dotnet-runtime-6.0` eller tilsvarende), og den har jeg ikke kunnet se, om Steam Headless-imaget har. Mangler den, skal den installeres i sessionen.
+4. Start Knossos (`Knossos.NET`), sæt bibliotekets placering til `/mnt/games/fotg/library`, find *Fate of the Galaxy (2)* under Explore og tryk Install (ca. 3,5 GB). Spring spørgsmålet om FreeSpace 2 over.
+5. Når *Filer* viser begge poster som til stede, er spillet klar. Launcheren `fotg.sh` starter Knossos, og du trykker Play dér.
+
+Ikke afprøvet: Knossos' programnavn (jeg leder efter `Knossos.NET`, `Knossos` og `knossos`), om det kører i Steam Headless' session, og LAN-multiplayer. Siden nævner LAN-multiplayer, men ikke internetservere, så der er ingen spilserver i stakken.

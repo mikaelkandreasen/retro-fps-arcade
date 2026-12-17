@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.0 (2026-12-17)
+- **Nyt spil: Fate of the Galaxy 2.0.4** (gratis FreeSpace Open-fanspil, rumkamp). Ny kategori *Rumkamp* i portalen, katalogindslag `fotg`, launcher `fotg.sh` og mapperne `games/fotg/knossos` og `games/fotg/library`.
+- Hentes ikke automatisk: ModDB har ingen faste fil-adresser. Se `docs/05-spilfiler.md` for de fem trin (Linux-zippen er kun starteren Knossos; spillet, ca. 3,5 GB, hentes af Knossos).
+- Ikke afprøvet: Knossos' programnavn, .NET 6 i Steam Headless-imaget og at spillet kører i sessionen.
+- Eksisterende installationer beholder deres eget `catalog.json`. For at få det nye spil med: slet `/opt/retro-arcade/config/catalog.json` på NUC'en og kør `retro-hostprep` igen (se runbooken, afsnittet om kataloget). Rettelser, du selv har lavet i kataloget, går tabt; hostprep gemmer den nye standard som `catalog.default.json` ved siden af.
+
 ## 1.8.2 (2026-12-14)
 - **Netværk: macvlan er skiftet til ipvlan (L2).** På en NUC, hvor LAN-kortet er en bridge (`br0`), nåede pakker til containerne ikke frem: værten forsøgte selv at ARP'e efter `192.168.1.240` og svarede "host unreachable" til klienterne. Ipvlan deler værtens MAC-adresse og virker oven på en bridge.
 - `mac_address`-linjerne og variablerne `PLAYER1_MAC`, `PLAYER2_MAC`, `GAMESERVER_MAC` og `OPENARENA_MAC` er fjernet (ipvlan har ingen egne MAC-adresser).

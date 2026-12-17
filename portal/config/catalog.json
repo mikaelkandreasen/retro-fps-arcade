@@ -838,6 +838,54 @@
           "file": "gzdoom"
         }
       ]
+    },
+    {
+      "id": "fotg",
+      "title": "Fate of the Galaxy",
+      "category": "space",
+      "genre": "Rumkamp (FreeSpace Open)",
+      "year": 2026,
+      "engine": "FreeSpace Open (FSO) + Knossos-starter, version 2.0.4",
+      "install_method": "Gratis fanspil: Knossos-zip lægges i games/fotg/knossos, spillet hentes derfra (ca. 3,5 GB)",
+      "requires_original_files": false,
+      "launcher": "fotg",
+      "multiplayer": {
+        "status": "planned",
+        "mode": "lan",
+        "max_players": 2
+      },
+      "config_dir": "config/fotg",
+      "save_dir": "saves/fotg",
+      "test_status": "planned",
+      "phase": "MVP",
+      "priority": "mvp",
+      "favorite_default": false,
+      "description": {
+        "da": "Gratis rumkampspil i den originale Star Wars-trilogi, bygget på FreeSpace Open. Kræver ikke FreeSpace 2. Ingen FPS: du flyver rumjagere.",
+        "en": "Free space combat game set in the original Star Wars trilogy, built on FreeSpace Open. FreeSpace 2 is not required. Not an FPS: you fly starfighters."
+      },
+      "files": [
+        {
+          "label": "Knossos-starteren (FOTG_Linux_2.zip, 78,66 MB)",
+          "target": "games",
+          "dir": "fotg/knossos",
+          "required": true,
+          "source": {
+            "da": "Hent FOTG_Linux_2.zip på ModDB (fateofthegalaxy.net → Download), upload den under Filer og pak den ud i games/fotg/knossos. MD5 6f3270145a39d79a2b227dd88428dabe",
+            "en": "Get FOTG_Linux_2.zip from ModDB (fateofthegalaxy.net → Download), upload it under Files and extract it to games/fotg/knossos. MD5 6f3270145a39d79a2b227dd88428dabe"
+          }
+        },
+        {
+          "label": "Spillet selv (hentes af Knossos, ca. 3,5 GB)",
+          "target": "games",
+          "dir": "fotg/library",
+          "required": true,
+          "source": {
+            "da": "Knossos henter det, når du trykker Install på Fate of the Galaxy (2) i spillerens session. Sæt bibliotekets placering til /mnt/games/fotg/library",
+            "en": "Knossos downloads it when you press Install on Fate of the Galaxy (2) in the player session. Set the library location to /mnt/games/fotg/library"
+          }
+        }
+      ]
     }
   ]
 }
